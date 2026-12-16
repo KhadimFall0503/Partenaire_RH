@@ -1,39 +1,94 @@
-<footer class="bg-[#2B1A20] px-6 pb-8 pt-14 text-sm text-[#D9CFC6] lg:px-24">
-  <div class="mx-auto grid max-w-[1440px] gap-10 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.3fr]">
-    <div>
-      <div class="flex items-center gap-3">
-        <span class="grid h-[42px] w-[42px] place-items-center rounded-lg bg-bordeaux font-titre font-bold text-white">RH</span>
-        <span class="leading-none">
-          <span class="block font-titre text-[17px] font-bold text-white">Partenaire RH et opérations</span>
-          <span class="mt-1 block text-[11px] uppercase tracking-[0.08em] text-[#bba]">Votre département RH et administratif externalisé</span>
-        </span>
+<footer class="relative overflow-hidden bg-[#2B1A20] text-sm text-[#D9CFC6]">
+  <!-- Halo et ligne dégradée -->
+  <div class="pointer-events-none absolute -top-40 left-1/2 h-80 w-[900px] -translate-x-1/2 rounded-full bg-bordeaux/30 blur-3xl"></div>
+  <div class="h-px w-full bg-gradient-to-r from-transparent via-bordeaux to-transparent"></div>
+
+  <div class="relative mx-auto max-w-[1440px] px-6 lg:px-10 xl:px-24">
+
+    <!-- Appel à l'action -->
+    <div class="flex flex-wrap items-end justify-between gap-8 border-b border-white/10 py-16">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.14em] text-[#F2C9D5]">Parlons de votre organisation</p>
+        <h2 class="mt-3 max-w-xl font-titre text-4xl font-semibold leading-tight text-white lg:text-5xl">
+          Votre département RH, sans le <em class="text-[#F2C9D5]">casse-tête</em>.
+        </h2>
       </div>
-      <p class="mt-4 max-w-[330px] text-[#bfb3aa]">Accompagnement RH et administratif des PME et des OBNL du Québec.</p>
+      <div class="flex flex-wrap gap-3">
+        <a href="#" class="group inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3.5 font-semibold text-bordeaux transition hover:bg-bordeaux-pale">
+          Réserver une consultation gratuite
+          <svg class="h-4 w-4 transition group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a href="#" class="rounded-lg border border-white/25 px-6 py-3.5 font-semibold text-white transition hover:bg-white/10">Demander une soumission</a>
+      </div>
     </div>
-    <div>
-      <h4 class="mb-3 font-semibold text-white">Le site</h4>
-      <a href="#" class="mb-2 block hover:text-white">Services</a>
-      <a href="#" class="mb-2 block hover:text-white">Forfaits</a>
-      <a href="#" class="mb-2 block hover:text-white">Missions PME et OBNL</a>
-      <a href="#" class="mb-2 block hover:text-white">Ressources</a>
+
+    <!-- Colonnes -->
+    <div class="grid gap-12 py-14 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.5fr]">
+
+      <!-- Marque -->
+      <div>
+        <a href="{% url 'accueil' %}" class="flex items-center gap-3">
+          <span class="grid h-12 w-12 place-items-center rounded-xl bg-bordeaux font-titre text-lg font-bold text-white shadow-[0_8px_20px_rgba(0,0,0,.25)]">RH</span>
+          <span class="leading-none">
+            <span class="block font-titre text-xl font-bold text-white">Partenaire RH et opérations</span>
+            <span class="mt-1.5 block text-[11px] uppercase tracking-[0.1em] text-[#a99d94]">PME · OBNL · Québec</span>
+          </span>
+        </a>
+        <p class="mt-5 max-w-[340px] leading-relaxed text-[#bfb3aa]">
+          Votre département RH et administratif externalisé : nous structurons vos pratiques et allégeons votre gestion du personnel.
+        </p>
+      </div>
+
+      <!-- Le site -->
+      <div>
+        <h4 class="mb-5 text-xs font-semibold uppercase tracking-[0.14em] text-white">Le site</h4>
+        <ul class="space-y-3">
+          <li><a href="{% url 'services' %}" class="relative transition hover:text-white after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all after:duration-300 hover:after:w-full">Services</a></li>
+          <li><a href="{% url 'forfaits' %}" class="relative transition hover:text-white after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all after:duration-300 hover:after:w-full">Forfaits</a></li>
+          <li><a href="{% url 'missions' %}" class="relative transition hover:text-white after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all after:duration-300 hover:after:w-full">Missions PME et OBNL</a></li>
+          <li><a href="#" class="relative transition hover:text-white after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all after:duration-300 hover:after:w-full">Ressources</a></li>
+        </ul>
+      </div>
+
+      <!-- Nous joindre -->
+      <div>
+        <h4 class="mb-5 text-xs font-semibold uppercase tracking-[0.14em] text-white">Nous joindre</h4>
+        <ul class="space-y-3">
+          <li><a href="#" class="relative transition hover:text-white after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all after:duration-300 hover:after:w-full">Contact</a></li>
+          <li><a href="#" class="relative transition hover:text-white after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all after:duration-300 hover:after:w-full">Demander une soumission</a></li>
+          <li><a href="#" class="relative transition hover:text-white after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all after:duration-300 hover:after:w-full">Consultation gratuite</a></li>
+          <li><a href="#" class="relative transition hover:text-white after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all after:duration-300 hover:after:w-full">Diagnostic en 5 questions</a></li>
+        </ul>
+      </div>
+
+      <!-- Infolettre -->
+      <div>
+        <h4 class="mb-5 text-xs font-semibold uppercase tracking-[0.14em] text-white">Infolettre</h4>
+        <p class="mb-4 leading-relaxed text-[#bfb3aa]">Conseils RH et administratifs pour les PME et les OBNL, une fois par mois.</p>
+        <form class="flex items-center rounded-xl border border-white/15 bg-white/5 p-1.5 transition focus-within:border-white/40">
+          <svg class="ml-2.5 h-4 w-4 shrink-0 text-[#a99d94]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg>
+          <input type="email" placeholder="Votre courriel" class="h-10 min-w-0 flex-1 bg-transparent px-2.5 text-white outline-none placeholder:text-[#8f847c]">
+          <button type="button" class="rounded-lg bg-bordeaux px-4 py-2.5 font-semibold text-white transition hover:bg-bordeaux-fonce">S'inscrire</button>
+        </form>
+        <p class="mt-3 text-xs leading-relaxed text-[#8f847c]">
+          En vous inscrivant, vous acceptez notre politique de confidentialité. Désabonnement en un clic.
+        </p>
+      </div>
     </div>
-    <div>
-      <h4 class="mb-3 font-semibold text-white">Nous joindre</h4>
-      <a href="#" class="mb-2 block hover:text-white">Contact</a>
-      <a href="#" class="mb-2 block hover:text-white">Demander une soumission</a>
-      <a href="#" class="mb-2 block hover:text-white">Consultation gratuite</a>
+
+    <!-- Bas de page -->
+    <div class="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 py-6 text-xs text-[#8f847c]">
+      <span>© {% now "Y" %} Partenaire RH et opérations. Tous droits réservés.</span>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <a href="#" class="transition hover:text-white">Politique de confidentialité</a>
+        <a href="#" class="transition hover:text-white">Gestion des témoins</a>
+        <a href="#" class="transition hover:text-white">Responsable de la protection des renseignements personnels</a>
+        <a href="#" class="group inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 transition hover:border-white/40 hover:text-white" aria-label="Retour en haut de la page"
+           onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;">
+          Haut de page
+          <svg class="h-3 w-3 transition group-hover:-translate-y-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5M6 11l6-6 6 6"/></svg>
+        </a>
+      </div>
     </div>
-    <div>
-      <h4 class="mb-3 font-semibold text-white">Infolettre</h4>
-      <form class="flex gap-2">
-        <input type="email" placeholder="Votre courriel" class="h-[42px] min-w-0 flex-1 rounded-md px-3 text-encre outline-none">
-        <button type="button" class="rounded-md bg-bordeaux px-4 font-semibold text-white hover:bg-bordeaux-fonce">S'inscrire</button>
-      </form>
-      <p class="mt-2 text-xs text-[#a99d94]">Désabonnement en un clic. Voir notre politique de confidentialité.</p>
-    </div>
-  </div>
-  <div class="mx-auto mt-10 flex max-w-[1440px] flex-wrap justify-between gap-2 border-t border-[#4a3a40] pt-5 text-xs text-[#a99d94]">
-    <span>© {% now "Y" %} Partenaire RH et opérations</span>
-    <span>Politique de confidentialité · Gestion des témoins · Responsable de la protection des renseignements personnels</span>
   </div>
 </footer>
