@@ -1,0 +1,149 @@
+{% extends "pages/base.html" %}
+
+{% block content %}
+
+<!-- ============ HERO ============ -->
+<section class="relative overflow-hidden">
+  <div class="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-bordeaux/10 blur-3xl"></div>
+  <div class="pointer-events-none absolute -left-24 top-32 h-72 w-72 rounded-full bg-[#E9C9D4]/40 blur-3xl"></div>
+
+  <div class="relative mx-auto max-w-[1440px] px-6 pb-14 pt-16 lg:px-24">
+    <p class="text-[13.5px] text-gris">
+      <a href="{% url 'accueil' %}" class="hover:text-bordeaux">Accueil</a>
+      <span class="mx-1.5 text-gray-300">/</span> Services
+    </p>
+
+    <div class="mt-8 text-center">
+      <span class="inline-flex items-center gap-2 rounded-full border border-bordeaux/15 bg-white/70 px-4 py-1.5 text-[12.5px] font-semibold uppercase tracking-[0.14em] text-bordeaux backdrop-blur">
+        <span class="h-1.5 w-1.5 rounded-full bg-bordeaux"></span> Nos services
+      </span>
+      <h1 class="mx-auto mt-6 max-w-3xl font-titre text-5xl font-semibold leading-[1.05] tracking-tight lg:text-[64px]">
+        Tout ce qu'il faut pour <em class="text-bordeaux">structurer</em> vos RH
+      </h1>
+      <p class="mx-auto mt-5 max-w-[640px] text-lg leading-relaxed text-[#4A4A48]">
+        Un catalogue complet pour structurer vos ressources humaines et vos opérations.
+        Chaque service a sa fiche détaillée.
+      </p>
+
+      <!-- Recherche -->
+      <form method="get" class="mx-auto mt-10 flex max-w-2xl items-center gap-2 rounded-2xl border border-ligne bg-white p-2 shadow-[0_6px_24px_rgba(43,26,32,.08)] focus-within:border-bordeaux/40">
+        {% if clientele %}<input type="hidden" name="clientele" value="{{ clientele }}">{% endif %}
+        <svg class="ml-3 h-5 w-5 shrink-0 text-gris" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" name="q" value="{{ q }}" placeholder="Rechercher un service : recrutement, politiques, bénévoles…"
+               class="h-12 min-w-0 flex-1 bg-transparent px-2 text-[15px] outline-none placeholder:text-gray-400">
+        <button type="submit" class="rounded-xl bg-bordeaux px-6 py-3 text-[14.5px] font-semibold text-white transition hover:bg-bordeaux-fonce">Rechercher</button>
+      </form>
+
+      <!-- Filtres clientèle -->
+      <nav class="mt-6 inline-flex gap-1 rounded-full border border-ligne bg-white p-1.5 text-[14.5px]" aria-label="Filtrer par clientèle">
+        <a href="{% url 'services' %}{% if q %}?q={{ q|urlencode }}{% endif %}"
+           class="rounded-full px-5 py-2.5 transition {% if not clientele %}bg-bordeaux font-semibold text-white shadow-md{% else %}text-[#4A4A48] hover:bg-ivoire-fonce{% endif %}">Tous</a>
+        <a href="?clientele=PME{% if q %}&q={{ q|urlencode }}{% endif %}"
+           class="rounded-full px-5 py-2.5 transition {% if clientele == 'PME' %}bg-bordeaux font-semibold text-white shadow-md{% else %}text-[#4A4A48] hover:bg-ivoire-fonce{% endif %}">PME</a>
+        <a href="?clientele=OBNL{% if q %}&q={{ q|urlencode }}{% endif %}"
+           class="rounded-full px-5 py-2.5 transition {% if clientele == 'OBNL' %}bg-bordeaux font-semibold text-white shadow-md{% else %}text-[#4A4A48] hover:bg-ivoire-fonce{% endif %}">OBNL</a>
+      </nav>
+
+      {% if q %}
+        <p class="mt-5 text-sm text-gris">
+          Résultats pour « <b class="text-encre">{{ q }}</b> »
+          <a href="{% url 'services' %}{% if clientele %}?clientele={{ clientele }}{% endif %}" class="ml-2 font-semibold text-bordeaux hover:underline">Effacer</a>
+        </p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- ============ NAVIGATION RAPIDE ============ -->
+{% if categories|length > 1 %}
+<div class="mx-auto max-w-[1440px] px-6 lg:px-24">
+  <div class="flex gap-2 overflow-x-auto border-y border-ligne py-4">
+    {% for categorie in categories %}
+      <a href="#{{ categorie.slug }}" class="shrink-0 rounded-full border border-ligne bg-white px-4 py-2 text-[13.5px] font-medium text-[#4A4A48] transition hover:border-bordeaux/40 hover:text-bordeaux">
+        {{ categorie.nom }}
+      </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- ============ CATÉGORIES ET SERVICES ============ -->
+<section class="mx-auto max-w-[1440px] px-6 pb-8 lg:px-24">
+  {% for categorie in categories %}
+    <div id="{{ categorie.slug }}" class="grid scroll-mt-28 gap-10 border-b border-ligne py-14 last:border-b-0 lg:grid-cols-[320px_1fr]">
+
+      <!-- Titre de catégorie (collant) -->
+      <div class="lg:sticky lg:top-28 lg:self-start">
+        <span class="grid h-12 w-12 place-items-center rounded-xl bg-bordeaux-pale font-titre text-xl font-bold text-bordeaux">{{ forloop.counter }}</span>
+        <h2 class="mt-5 font-titre text-[32px] font-semibold leading-tight">{{ categorie.nom }}</h2>
+        {% if categorie.description_courte %}
+          <p class="mt-2 leading-relaxed text-[#4A4A48]">{{ categorie.description_courte }}</p>
+        {% endif %}
+        <p class="mt-4 text-[13px] font-semibold uppercase tracking-[0.1em] text-gris">
+          {{ categorie.services_filtres|length }} service{{ categorie.services_filtres|length|pluralize }}
+        </p>
+      </div>
+
+      <!-- Cartes -->
+      <div class="grid content-start gap-4 md:grid-cols-2">
+        {% for service in categorie.services_filtres %}
+          <a href="{{ service.get_absolute_url }}"
+             class="group relative flex flex-col overflow-hidden rounded-2xl border border-ligne bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-bordeaux/30 hover:shadow-[0_20px_50px_rgba(122,31,61,.10)]">
+            <div class="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full bg-bordeaux/0 transition duration-300 group-hover:bg-bordeaux/5"></div>
+
+            <div class="flex items-start justify-between gap-4">
+              <h3 class="font-titre text-[22px] font-semibold leading-snug">{{ service.nom }}</h3>
+              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ivoire text-bordeaux transition duration-300 group-hover:bg-bordeaux group-hover:text-white">
+                <svg class="h-4 w-4 transition group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </span>
+            </div>
+
+            {% if service.problematique %}
+              <p class="mt-2.5 line-clamp-2 text-[14.5px] leading-relaxed text-gris">{{ service.problematique }}</p>
+            {% endif %}
+
+            <div class="mt-auto flex flex-wrap items-center gap-2 pt-5">
+              <span class="rounded-full px-2.5 py-1 text-xs font-semibold {% if service.clientele == 'OBNL' %}bg-bordeaux-pale text-bordeaux{% else %}bg-[#ECEDEE] text-[#4b4f53]{% endif %}">
+                {{ service.get_clientele_display }}
+              </span>
+              {% if service.duree_indicative %}
+                <span class="text-xs text-gris">· {{ service.duree_indicative }}</span>
+              {% endif %}
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+
+  {% empty %}
+    <div class="mx-auto my-16 max-w-xl rounded-2xl border border-ligne bg-white p-12 text-center shadow-[0_20px_50px_rgba(43,26,32,.06)]">
+      <span class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-bordeaux-pale text-bordeaux">
+        <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
+      </span>
+      <h2 class="mt-5 font-titre text-3xl font-semibold">Aucun service trouvé</h2>
+      <p class="mt-2 text-[#4A4A48]">Essayez un autre mot-clé, ou décrivez-nous votre besoin : nous trouverons la bonne solution.</p>
+      <div class="mt-7 flex flex-wrap justify-center gap-3">
+        <a href="{% url 'services' %}" class="rounded-lg bg-bordeaux px-6 py-3 font-semibold text-white hover:bg-bordeaux-fonce">Voir tous les services</a>
+        <a href="#" class="rounded-lg border-[1.5px] border-bordeaux px-6 py-3 font-semibold text-bordeaux hover:bg-bordeaux hover:text-white">Nous écrire</a>
+      </div>
+    </div>
+  {% endfor %}
+</section>
+
+<!-- ============ APPEL À L'ACTION ============ -->
+<section class="mx-auto max-w-[1440px] px-6 pb-24 pt-8 lg:px-24">
+  <div class="relative overflow-hidden rounded-3xl bg-[#2B1A20] px-8 py-16 text-center lg:px-16">
+    <div class="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-bordeaux/60 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-32 -right-20 h-80 w-80 rounded-full bg-bordeaux/40 blur-3xl"></div>
+    <div class="relative">
+      <h2 class="mx-auto max-w-2xl font-titre text-4xl font-semibold text-white lg:text-5xl">Vous ne savez pas par où commencer ?</h2>
+      <p class="mx-auto mt-4 max-w-xl text-lg text-[#D9CFC6]">Le diagnostic en 5 questions vous oriente vers les bons services, ou parlons-en lors d'une consultation gratuite.</p>
+      <div class="mt-9 flex flex-wrap justify-center gap-3">
+        <a href="#" class="rounded-lg bg-white px-7 py-3.5 font-semibold text-bordeaux transition hover:bg-bordeaux-pale">Faire le diagnostic</a>
+        <a href="#" class="rounded-lg border border-white/30 px-7 py-3.5 font-semibold text-white transition hover:bg-white/10">Réserver une consultation gratuite</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

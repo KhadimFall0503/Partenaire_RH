@@ -1,0 +1,242 @@
+{% extends "pages/base.html" %}
+
+{% block content %}
+
+<!-- ============ HERO ============ -->
+<section class="relative overflow-hidden">
+  <div class="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-bordeaux/10 blur-3xl"></div>
+  <div class="pointer-events-none absolute -right-32 top-24 h-72 w-72 rounded-full bg-[#E9C9D4]/40 blur-3xl"></div>
+
+  <div class="relative mx-auto max-w-[1440px] px-6 pb-12 pt-20 text-center lg:px-24">
+    <span class="inline-flex items-center gap-2 rounded-full border border-bordeaux/15 bg-white/70 px-4 py-1.5 text-[12.5px] font-semibold uppercase tracking-[0.14em] text-bordeaux backdrop-blur">
+      <span class="h-1.5 w-1.5 rounded-full bg-bordeaux"></span> Forfaits
+    </span>
+    <h1 class="mx-auto mt-6 max-w-3xl font-titre text-5xl font-semibold leading-[1.05] tracking-tight lg:text-[64px]">
+      Une formule pour <em class="text-bordeaux">chaque</em> besoin
+    </h1>
+    <p class="mx-auto mt-5 max-w-[640px] text-lg leading-relaxed text-[#4A4A48]">
+      Interventions ponctuelles, projets structurés ou accompagnement mensuel :
+      un partenaire RH qui s'adapte à la réalité de votre organisation.
+    </p>
+
+    <!-- Onglets -->
+    {% if types %}
+      <nav class="mt-10 inline-flex flex-wrap justify-center gap-1 rounded-full border border-ligne bg-white p-1.5 shadow-[0_6px_24px_rgba(43,26,32,.08)]" aria-label="Types de forfaits">
+        {% for t in types %}
+          <a href="?type={{ t.slug }}#formules"
+             class="rounded-full px-6 py-3 text-[14.5px] transition {% if t == selection %}bg-bordeaux font-semibold text-white shadow-md{% else %}text-[#4A4A48] hover:bg-ivoire-fonce hover:text-encre{% endif %}"
+             {% if t == selection %}aria-current="page"{% endif %}>{{ t.nom }}</a>
+        {% endfor %}
+      </nav>
+    {% endif %}
+  </div>
+</section>
+
+<!-- ============ CARTES ============ -->
+<section id="formules" class="mx-auto max-w-[1440px] scroll-mt-28 px-6 lg:px-24">
+  {% if forfaits %}
+    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {% for f in forfaits %}
+        <article class="group flex flex-col rounded-2xl border border-ligne bg-white p-8 shadow-[0_1px_2px_rgba(0,0,0,.04)] transition duration-300 hover:-translate-y-1 hover:border-bordeaux/30 hover:shadow-[0_20px_50px_rgba(122,31,61,.12)]">
+          <div class="flex items-center justify-between">
+            <h2 class="font-titre text-[30px] font-semibold leading-none">{{ f.nom }}</h2>
+            {% if f.heures_par_mois %}
+              <span class="rounded-full bg-bordeaux-pale px-3 py-1 text-xs font-semibold text-bordeaux">≈ {{ f.heures_par_mois }} h / mois</span>
+            {% endif %}
+          </div>
+          {% if f.description %}<p class="mt-3 text-[14.5px] leading-relaxed text-gris">{{ f.description }}</p>{% endif %}
+
+          <div class="mt-7">
+            <p class="font-titre text-[40px] font-semibold leading-none tracking-tight">{{ f.afficher_prix }}</p>
+            {% if f.est_sur_soumission %}
+              <p class="mt-2 text-[13px] text-gris">Tarif adapté à votre organisation</p>
+            {% endif %}
+          </div>
+
+          <a href="#" class="mt-7 flex items-center justify-center gap-2 rounded-lg bg-bordeaux px-6 py-3.5 font-semibold text-white transition hover:bg-bordeaux-fonce">
+            Demander une soumission
+            <svg class="h-4 w-4 transition group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+
+          {% if f.liste_prestations or f.suivi_prioritaire %}
+            <div class="mt-8 border-t border-ligne pt-6">
+              <p class="text-xs font-semibold uppercase tracking-[0.12em] text-gris">Ce qui est inclus</p>
+              <ul class="mt-4 space-y-3.5">
+                {% for p in f.liste_prestations %}
+                  <li class="flex items-start gap-3 text-[15px]">
+                    <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-bordeaux-pale text-bordeaux">
+                      <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"/></svg>
+                    </span>{{ p }}
+                  </li>
+                {% endfor %}
+                {% if f.suivi_prioritaire %}
+                  <li class="flex items-start gap-3 text-[15px] font-semibold text-bordeaux">
+                    <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-bordeaux text-white">
+                      <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"/></svg>
+                    </span>Suivi prioritaire
+                  </li>
+                {% endif %}
+              </ul>
+            </div>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+
+  {% elif selection %}
+    <div class="mx-auto max-w-2xl rounded-2xl border border-ligne bg-white p-12 text-center shadow-[0_20px_50px_rgba(43,26,32,.06)]">
+      <h2 class="font-titre text-4xl font-semibold">{{ selection.nom }}</h2>
+      <p class="mx-auto mt-3 max-w-md text-[17px] leading-relaxed text-[#4A4A48]">{{ selection.description }}</p>
+      <p class="mt-7 font-titre text-[40px] font-semibold leading-none">Sur soumission</p>
+      <p class="mt-2 text-[13px] text-gris">Une proposition adaptée à votre besoin</p>
+      <a href="#" class="mt-8 inline-flex items-center gap-2 rounded-lg bg-bordeaux px-7 py-3.5 font-semibold text-white hover:bg-bordeaux-fonce">Demander une soumission →</a>
+    </div>
+  {% else %}
+    <p class="text-center text-gris">Aucun forfait pour l'instant.</p>
+  {% endif %}
+
+  <!-- Réassurance -->
+  <div class="mt-12 grid gap-4 rounded-2xl border border-ligne bg-white/60 px-8 py-6 text-[14.5px] sm:grid-cols-3">
+    <div class="flex items-center gap-3">
+      <svg class="h-6 w-6 shrink-0 text-bordeaux" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z"/></svg>
+      <span><b>Consultation gratuite</b><br><span class="text-gris">en visio ou par téléphone</span></span>
+    </div>
+    <div class="flex items-center gap-3">
+      <svg class="h-6 w-6 shrink-0 text-bordeaux" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>
+      <span><b>PME et OBNL</b><br><span class="text-gris">partout au Québec</span></span>
+    </div>
+    <div class="flex items-center gap-3">
+      <svg class="h-6 w-6 shrink-0 text-bordeaux" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/></svg>
+      <span><b>Renseignements protégés</b><br><span class="text-gris">conformément à la Loi 25</span></span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COMPARATIF ============ -->
+{% if forfaits|length > 1 %}
+<section class="mx-auto max-w-[1440px] px-6 pt-24 lg:px-24">
+  <div class="text-center">
+    <p class="text-[12.5px] font-bold uppercase tracking-[0.14em] text-bordeaux">Comparatif</p>
+    <h2 class="mt-3 font-titre text-4xl font-semibold">Comparer en détail</h2>
+  </div>
+
+  <div class="mt-10 overflow-x-auto rounded-2xl border border-ligne bg-white shadow-[0_20px_50px_rgba(43,26,32,.06)]">
+    <table class="w-full min-w-[640px] border-collapse text-[15px]">
+      <thead>
+        <tr class="bg-ivoire">
+          <th class="w-[38%] px-6 py-5 text-left text-xs font-semibold uppercase tracking-[0.1em] text-gris">{{ selection.nom }}</th>
+          {% for f in forfaits %}
+            <th class="px-6 py-5 text-center">
+              <span class="block font-titre text-xl font-semibold text-encre">{{ f.nom }}</span>
+              <span class="mt-0.5 block text-xs font-normal text-gris">{{ f.afficher_prix }}</span>
+            </th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-[#EFEAE2]">
+        <tr class="hover:bg-ivoire/60">
+          <td class="px-6 py-4 font-medium">Heures incluses par mois</td>
+          {% for f in forfaits %}
+            <td class="px-6 py-4 text-center font-semibold">{% if f.heures_par_mois %}≈ {{ f.heures_par_mois }} h{% else %}<span class="text-gray-300">—</span>{% endif %}</td>
+          {% endfor %}
+        </tr>
+        {% for prestation, coches in comparaison %}
+          <tr class="hover:bg-ivoire/60">
+            <td class="px-6 py-4 font-medium">{{ prestation }}</td>
+            {% for coche in coches %}
+              <td class="px-6 py-4 text-center">
+                {% if coche %}
+                  <span class="inline-grid h-6 w-6 place-items-center rounded-full bg-bordeaux-pale text-bordeaux">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"/></svg>
+                  </span>
+                {% else %}<span class="text-gray-300">—</span>{% endif %}
+              </td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+        <tr class="hover:bg-ivoire/60">
+          <td class="px-6 py-4 font-medium">Suivi prioritaire</td>
+          {% for f in forfaits %}
+            <td class="px-6 py-4 text-center">
+              {% if f.suivi_prioritaire %}
+                <span class="inline-grid h-6 w-6 place-items-center rounded-full bg-bordeaux text-white">
+                  <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"/></svg>
+                </span>
+              {% else %}<span class="text-gray-300">—</span>{% endif %}
+            </td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td class="px-6 py-5"></td>
+          {% for f in forfaits %}
+            <td class="px-6 py-5 text-center">
+              <a href="#" class="inline-block rounded-lg border-[1.5px] border-bordeaux px-4 py-2 text-[13.5px] font-semibold text-bordeaux transition hover:bg-bordeaux hover:text-white">Choisir</a>
+            </td>
+          {% endfor %}
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<!-- ============ AUTRES FORMULES ============ -->
+{% if autres_types %}
+<section class="mx-auto max-w-[1440px] px-6 pt-24 lg:px-24">
+  <h2 class="font-titre text-4xl font-semibold">Autres formules</h2>
+  <div class="mt-8 grid gap-6 md:grid-cols-2">
+    {% for t in autres_types %}
+      <a href="?type={{ t.slug }}#formules"
+         class="group relative overflow-hidden rounded-2xl border border-ligne bg-white p-9 transition duration-300 hover:-translate-y-1 hover:border-bordeaux/30 hover:shadow-[0_20px_50px_rgba(122,31,61,.10)]">
+        <div class="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-bordeaux/5 transition group-hover:bg-bordeaux/10"></div>
+        <span class="grid h-12 w-12 place-items-center rounded-xl bg-bordeaux-pale font-titre text-xl font-bold text-bordeaux">{{ forloop.counter }}</span>
+        <h3 class="mt-5 font-titre text-[28px] font-semibold">{{ t.nom }}</h3>
+        <p class="mt-2 max-w-md leading-relaxed text-[#4A4A48]">{{ t.description }}</p>
+        <div class="mt-6 flex items-center justify-between">
+          <span class="font-titre text-2xl font-semibold">Sur soumission</span>
+          <span class="inline-flex items-center gap-1.5 font-semibold text-bordeaux">
+            Découvrir
+            <svg class="h-4 w-4 transition group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </span>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- ============ FAQ ============ -->
+<section class="mx-auto max-w-[900px] px-6 pt-24">
+  <h2 class="text-center font-titre text-4xl font-semibold">Questions fréquentes</h2>
+  <div class="mt-10 divide-y divide-ligne rounded-2xl border border-ligne bg-white">
+    {% for question, reponse in faq %}
+      <details class="group px-7 py-5 [&_summary::-webkit-details-marker]:hidden">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-6 font-semibold">
+          {{ question }}
+          <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ivoire text-bordeaux transition group-open:rotate-45">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+          </span>
+        </summary>
+        <p class="mt-3 pr-12 leading-relaxed text-[#4A4A48]">{{ reponse }}</p>
+      </details>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ============ APPEL À L'ACTION ============ -->
+<section class="mx-auto max-w-[1440px] px-6 py-24 lg:px-24">
+  <div class="relative overflow-hidden rounded-3xl bg-[#2B1A20] px-8 py-16 text-center lg:px-16">
+    <div class="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-bordeaux/60 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-32 -right-20 h-80 w-80 rounded-full bg-bordeaux/40 blur-3xl"></div>
+    <div class="relative">
+      <h2 class="mx-auto max-w-2xl font-titre text-4xl font-semibold text-white lg:text-5xl">Pas certain de la formule qui vous convient ?</h2>
+      <p class="mx-auto mt-4 max-w-xl text-lg text-[#D9CFC6]">Parlons-en lors d'une consultation gratuite, ou laissez le diagnostic vous orienter en quelques clics.</p>
+      <div class="mt-9 flex flex-wrap justify-center gap-3">
+        <a href="#" class="rounded-lg bg-white px-7 py-3.5 font-semibold text-bordeaux transition hover:bg-bordeaux-pale">Réserver une consultation gratuite</a>
+        <a href="#" class="rounded-lg border border-white/30 px-7 py-3.5 font-semibold text-white transition hover:bg-white/10">Faire le diagnostic</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

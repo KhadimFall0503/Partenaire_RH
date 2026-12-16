@@ -1,0 +1,87 @@
+{% with page=request.resolver_match.url_name %}
+<header id="entete" class="sticky top-0 z-50 border-b border-ligne bg-ivoire/90 backdrop-blur-md transition-shadow duration-300">
+  <nav class="mx-auto flex h-[84px] max-w-[1440px] items-center justify-between px-6 lg:px-10 xl:px-24">
+
+    <!-- Logo -->
+    <a href="{% url 'accueil' %}" class="group flex shrink-0 items-center gap-3">
+      <span class="grid h-[42px] w-[42px] place-items-center rounded-xl bg-bordeaux font-titre text-base font-bold text-white shadow-[0_6px_16px_rgba(122,31,61,.25)] transition group-hover:scale-105">RH</span>
+      <span class="leading-none">
+        <span class="block font-titre text-[17px] font-bold">Partenaire RH et opérations</span>
+        <span class="mt-1 block text-[11.5px] uppercase tracking-[0.08em] text-gris">PME · OBNL · Québec</span>
+      </span>
+    </a>
+
+    <!-- Menu ordinateur -->
+    <ul class="hidden items-center gap-6 text-[15px] lg:flex xl:gap-8">
+      <li>
+        <a href="{% url 'accueil' %}"
+           class="relative py-2 transition hover:text-bordeaux after:absolute after:-bottom-0.5 after:left-0 after:h-0.5 after:bg-bordeaux after:transition-all after:duration-300 {% if page == 'accueil' %}font-semibold text-bordeaux after:w-full{% else %}after:w-0 hover:after:w-full{% endif %}">Accueil</a>
+      </li>
+      <li>
+        <a href="{% url 'services' %}"
+           class="relative py-2 transition hover:text-bordeaux after:absolute after:-bottom-0.5 after:left-0 after:h-0.5 after:bg-bordeaux after:transition-all after:duration-300 {% if page == 'services' or page == 'service_detail' %}font-semibold text-bordeaux after:w-full{% else %}after:w-0 hover:after:w-full{% endif %}">Services</a>
+      </li>
+      <li>
+        <a href="{% url 'forfaits' %}"
+           class="relative py-2 transition hover:text-bordeaux after:absolute after:-bottom-0.5 after:left-0 after:h-0.5 after:bg-bordeaux after:transition-all after:duration-300 {% if page == 'forfaits' %}font-semibold text-bordeaux after:w-full{% else %}after:w-0 hover:after:w-full{% endif %}">Forfaits</a>
+      </li>
+      <li><a href="{% url 'missions' %}" class="relative whitespace-nowrap py-2 transition hover:text-bordeaux after:absolute after:-bottom-0.5 after:left-0 after:h-0.5 after:w-0 after:bg-bordeaux after:transition-all after:duration-300 hover:after:w-full">Missions PME et OBNL</a></li>
+      <li><a href="#" class="relative py-2 transition hover:text-bordeaux after:absolute after:-bottom-0.5 after:left-0 after:h-0.5 after:w-0 after:bg-bordeaux after:transition-all after:duration-300 hover:after:w-full">Ressources</a></li>
+      <li><a href="#" class="relative py-2 transition hover:text-bordeaux after:absolute after:-bottom-0.5 after:left-0 after:h-0.5 after:w-0 after:bg-bordeaux after:transition-all after:duration-300 hover:after:w-full">Contact</a></li>
+    </ul>
+
+    <!-- Bouton d'action -->
+    <a href="#" class="group ml-8 hidden shrink-0 items-center gap-2 rounded-lg bg-bordeaux px-4 py-2.5 text-[13.5px] font-semibold text-white shadow-[0_6px_16px_rgba(122,31,61,.2)] transition hover:bg-bordeaux-fonce lg:inline-flex">
+      <span class="xl:hidden">Consultation gratuite</span>
+      <span class="hidden xl:inline">Réserver une consultation gratuite</span>
+      <svg class="h-3.5 w-3.5 transition group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+
+    <!-- Hamburger (mobile) -->
+    <button id="menu-bouton" type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-lg transition hover:bg-ivoire-fonce lg:hidden"
+            aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu-mobile">
+      <svg id="icone-ouvrir" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      <svg id="icone-fermer" class="hidden h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </nav>
+
+  <!-- Menu mobile -->
+  <div id="menu-mobile" class="hidden border-t border-ligne bg-ivoire px-6 pb-6 lg:hidden">
+    <a href="{% url 'accueil' %}" class="flex items-center justify-between border-b border-ligne py-4 {% if page == 'accueil' %}font-semibold text-bordeaux{% endif %}">
+      Accueil {% if page == 'accueil' %}<span class="h-1.5 w-1.5 rounded-full bg-bordeaux"></span>{% endif %}
+    </a>
+    <a href="{% url 'services' %}" class="flex items-center justify-between border-b border-ligne py-4 {% if page == 'services' or page == 'service_detail' %}font-semibold text-bordeaux{% endif %}">
+      Services {% if page == 'services' or page == 'service_detail' %}<span class="h-1.5 w-1.5 rounded-full bg-bordeaux"></span>{% endif %}
+    </a>
+    <a href="{% url 'forfaits' %}" class="flex items-center justify-between border-b border-ligne py-4 {% if page == 'forfaits' %}font-semibold text-bordeaux{% endif %}">
+      Forfaits {% if page == 'forfaits' %}<span class="h-1.5 w-1.5 rounded-full bg-bordeaux"></span>{% endif %}
+    </a>
+    <a href="{% url 'missions' %}" class="block border-b border-ligne py-4">Missions PME et OBNL</a>
+    <a href="#" class="block border-b border-ligne py-4">Ressources</a>
+    <a href="#" class="block border-b border-ligne py-4">Contact</a>
+    <a href="#" class="mt-6 flex justify-center rounded-lg bg-bordeaux py-3.5 font-semibold text-white">Réserver une consultation gratuite</a>
+  </div>
+</header>
+{% endwith %}
+
+<script>
+  (function () {
+    const bouton = document.getElementById('menu-bouton');
+    const menu = document.getElementById('menu-mobile');
+    const entete = document.getElementById('entete');
+
+    // Ouvrir / fermer le menu mobile
+    bouton.addEventListener('click', function () {
+      const ouvert = !menu.classList.toggle('hidden');
+      bouton.setAttribute('aria-expanded', ouvert);
+      bouton.setAttribute('aria-label', ouvert ? 'Fermer le menu' : 'Ouvrir le menu');
+      document.getElementById('icone-ouvrir').classList.toggle('hidden', ouvert);
+      document.getElementById('icone-fermer').classList.toggle('hidden', !ouvert);
+    });
+
+    // Ombre sous l'en-tête quand on fait défiler la page
+    window.addEventListener('scroll', function () {
+      entete.classList.toggle('shadow-[0_6px_24px_rgba(43,26,32,.08)]', window.scrollY > 10);
+    });
+  })();
+</script>

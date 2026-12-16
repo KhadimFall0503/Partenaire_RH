@@ -1,0 +1,154 @@
+{% extends "pages/base.html" %}
+{% load static %}
+
+{% block content %}
+
+<!-- 1. HERO -->
+<section class="relative overflow-hidden">
+  <div class="pointer-events-none absolute -left-40 -top-40 h-[480px] w-[480px] rounded-full bg-bordeaux/10 blur-3xl"></div>
+
+  <div class="relative mx-auto grid max-w-[1440px] items-center gap-14 px-6 py-16 lg:grid-cols-[1.05fr_.95fr] lg:px-24 lg:py-20">
+    <div>
+      <span class="inline-flex items-center gap-2 rounded-full border border-bordeaux/15 bg-white/70 px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-bordeaux">
+        <span class="h-1.5 w-1.5 rounded-full bg-bordeaux"></span> Partenaire RH et opérations
+      </span>
+      <h1 class="mt-6 font-titre text-4xl font-semibold leading-[1.05] tracking-tight lg:text-[58px]">
+        Votre département RH et administratif <em class="text-bordeaux">externalisé</em>.
+      </h1>
+      <p class="mt-6 max-w-[540px] text-lg leading-relaxed text-[#4A4A48]">
+        Nous structurons vos pratiques RH, prenons en charge la gestion administrative de votre personnel
+        et optimisons vos opérations, pour que vous puissiez vous concentrer sur votre mission.
+      </p>
+      <div class="mt-9 flex flex-wrap gap-3.5">
+        <a href="{% url 'services' %}" class="group inline-flex items-center gap-2 rounded-lg bg-bordeaux px-6 py-3.5 font-semibold text-white shadow-[0_8px_20px_rgba(122,31,61,.25)] transition hover:bg-bordeaux-fonce">
+          Découvrir nos services
+          <svg class="h-4 w-4 transition group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a href="#" class="rounded-lg border-[1.5px] border-bordeaux px-6 py-3.5 font-semibold text-bordeaux transition hover:bg-bordeaux hover:text-white">Faire mon diagnostic (2 min)</a>
+      </div>
+      <div class="mt-10 flex flex-wrap gap-x-7 gap-y-3 text-sm text-gris">
+        {% for texte in "Consultation gratuite|PME et OBNL du Québec|Confidentialité Loi 25"|cut:"" %}{% endfor %}
+        <span class="flex items-center gap-2">
+          <span class="grid h-5 w-5 place-items-center rounded-full bg-bordeaux-pale text-bordeaux"><svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"/></svg></span>
+          Consultation gratuite
+        </span>
+        <span class="flex items-center gap-2">
+          <span class="grid h-5 w-5 place-items-center rounded-full bg-bordeaux-pale text-bordeaux"><svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"/></svg></span>
+          PME et OBNL du Québec
+        </span>
+        <span class="flex items-center gap-2">
+          <span class="grid h-5 w-5 place-items-center rounded-full bg-bordeaux-pale text-bordeaux"><svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"/></svg></span>
+          Confidentialité Loi 25
+        </span>
+      </div>
+    </div>
+    <img src="{% static 'pages/images/hero.svg' %}"
+         alt="Une conseillère RH et une dirigeante d'entreprise travaillent ensemble"
+         class="h-auto w-full rounded-2xl shadow-[0_30px_60px_rgba(43,26,32,.10)]">
+  </div>
+</section>
+
+<!-- 2. CLIENTÈLES PME / OBNL -->
+<section class="border-y border-ligne bg-white">
+  <div class="mx-auto grid max-w-[1440px] gap-7 px-6 py-16 md:grid-cols-2 lg:px-24">
+    <div class="rounded-2xl border border-ligne bg-ivoire p-8 transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_50px_rgba(122,31,61,.08)]">
+      <span class="rounded-full bg-bordeaux-pale px-3 py-1 text-xs font-semibold text-bordeaux">PME</span>
+      <h2 class="mt-4 font-titre text-[32px] font-semibold">Vous dirigez une PME</h2>
+      <p class="mt-2 leading-relaxed text-[#4A4A48]">Première embauche, absence de structure RH, dossiers employés, manque de temps pour les suivis : nous devenons votre service RH.</p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href="{% url 'services' %}?clientele=PME" class="rounded-lg bg-bordeaux px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-bordeaux-fonce">Découvrir nos solutions</a>
+        <a href="#" class="rounded-lg border border-ligne bg-white px-4 py-2.5 text-sm font-semibold text-bordeaux transition hover:border-bordeaux">Prendre rendez-vous</a>
+      </div>
+    </div>
+    <div class="rounded-2xl border border-ligne bg-ivoire p-8 transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_50px_rgba(122,31,61,.08)]">
+      <span class="rounded-full bg-bordeaux-pale px-3 py-1 text-xs font-semibold text-bordeaux">OBNL</span>
+      <h2 class="mt-4 font-titre text-[32px] font-semibold">Vous gérez un OBNL</h2>
+      <p class="mt-2 leading-relaxed text-[#4A4A48]">Employés et bénévoles, projets financés, pièces justificatives, reddition de comptes et gouvernance : nous allégeons votre charge administrative.</p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href="{% url 'services' %}?clientele=OBNL" class="rounded-lg bg-bordeaux px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-bordeaux-fonce">Découvrir nos solutions</a>
+        <a href="#" class="rounded-lg border border-ligne bg-white px-4 py-2.5 text-sm font-semibold text-bordeaux transition hover:border-bordeaux">Prendre rendez-vous</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. DOMAINES D'INTERVENTION (base de données) -->
+<section class="mx-auto max-w-[1440px] px-6 py-20 lg:px-24">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="text-[12.5px] font-bold uppercase tracking-[0.14em] text-bordeaux">Domaines d'intervention</p>
+      <h2 class="mt-3 font-titre text-4xl font-semibold">Un accompagnement complet</h2>
+    </div>
+    <a href="{% url 'services' %}" class="rounded-lg border-[1.5px] border-bordeaux px-5 py-3 font-semibold text-bordeaux transition hover:bg-bordeaux hover:text-white">Voir tous les services</a>
+  </div>
+  <div class="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    {% for categorie in categories %}
+      <a href="{% url 'services' %}#{{ categorie.slug }}"
+         class="group flex flex-col rounded-2xl border border-ligne bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-bordeaux/30 hover:shadow-[0_20px_50px_rgba(122,31,61,.10)]">
+        <div class="grid h-11 w-11 place-items-center rounded-xl bg-bordeaux-pale font-titre text-lg font-bold text-bordeaux transition group-hover:bg-bordeaux group-hover:text-white">{{ forloop.counter }}</div>
+        <h3 class="mt-4 font-titre text-2xl font-semibold">{{ categorie.nom }}</h3>
+        <p class="mt-2 text-[14.5px] leading-relaxed text-[#4A4A48]">{{ categorie.description_courte }}</p>
+        <span class="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-bordeaux">
+          En savoir plus
+          <svg class="h-4 w-4 transition group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+    {% empty %}
+      <p class="text-gris">Aucun domaine pour l'instant.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- 4. DIAGNOSTIC INTERACTIF -->
+<section class="mx-auto max-w-[1440px] px-6 pb-20 lg:px-24">
+  <div class="relative grid items-center gap-10 overflow-hidden rounded-3xl bg-gradient-to-br from-bordeaux to-bordeaux-fonce px-8 py-12 text-white lg:grid-cols-[1.2fr_1fr] lg:px-14">
+    <div class="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-white/10 blur-3xl"></div>
+    <div class="relative">
+      <p class="text-[12.5px] font-bold uppercase tracking-[0.14em] text-[#F2C9D5]">Diagnostic interactif</p>
+      <h2 class="mt-3 font-titre text-4xl font-semibold text-white">Quels sont vos besoins RH ?</h2>
+      <p class="mt-3 leading-relaxed text-[#F3DDE4]">Cinq questions pour obtenir une première orientation vers les services et le forfait adaptés à votre organisation.</p>
+      <a href="#" class="mt-6 inline-block rounded-lg bg-white px-6 py-3.5 font-semibold text-bordeaux transition hover:bg-bordeaux-pale">Commencer le diagnostic</a>
+    </div>
+    <div class="relative rounded-2xl border border-white/20 bg-white/10 p-6 backdrop-blur">
+      <div class="flex items-center justify-between text-[13px] text-[#F2C9D5]">
+        <span>Question 1 sur 5</span>
+        <span class="flex gap-1"><i class="block h-1.5 w-6 rounded-full bg-white"></i><i class="block h-1.5 w-6 rounded-full bg-white/30"></i><i class="block h-1.5 w-6 rounded-full bg-white/30"></i><i class="block h-1.5 w-6 rounded-full bg-white/30"></i><i class="block h-1.5 w-6 rounded-full bg-white/30"></i></span>
+      </div>
+      <p class="mb-4 mt-3 font-titre text-[22px] font-semibold">Quel type d'organisation représentez-vous ?</p>
+      <a href="#" class="flex items-center gap-3 rounded-xl bg-white px-4 py-3.5 text-encre transition hover:bg-bordeaux-pale">
+        <span class="h-[18px] w-[18px] rounded-full border-2 border-gray-300"></span>PME
+      </a>
+      <a href="#" class="mt-2.5 flex items-center gap-3 rounded-xl bg-white px-4 py-3.5 text-encre transition hover:bg-bordeaux-pale">
+        <span class="h-[18px] w-[18px] rounded-full border-2 border-gray-300"></span>OBNL
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 5. APERÇU DES FORFAITS (base de données) -->
+<section class="mx-auto max-w-[1440px] px-6 pb-20 lg:px-24">
+  <div class="grid gap-5 md:grid-cols-3">
+    {% for type in types_forfaits %}
+      <a href="{% url 'forfaits' %}?type={{ type.slug }}"
+         class="group rounded-2xl border bg-white p-6 transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_50px_rgba(122,31,61,.10)] {% if type.mis_en_avant %}border-bordeaux{% else %}border-ligne hover:border-bordeaux/30{% endif %}">
+        {% if type.mis_en_avant %}
+          <span class="rounded-full bg-bordeaux-pale px-3 py-1 text-xs font-semibold text-bordeaux">Le plus choisi</span>
+        {% else %}
+          <span class="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600">Forfait</span>
+        {% endif %}
+        <h3 class="mt-3.5 font-titre text-2xl font-semibold">{{ type.nom }}</h3>
+        <p class="mt-1.5 text-sm leading-relaxed text-[#4A4A48]">{{ type.description }}</p>
+        <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-bordeaux">
+          Voir les forfaits
+          <svg class="h-4 w-4 transition group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+    {% endfor %}
+  </div>
+  <div class="mt-9 flex flex-wrap justify-center gap-3">
+    <a href="{% url 'forfaits' %}" class="rounded-lg bg-bordeaux px-6 py-3.5 font-semibold text-white transition hover:bg-bordeaux-fonce">Comparer les forfaits</a>
+    <a href="#" class="rounded-lg border-[1.5px] border-bordeaux px-6 py-3.5 font-semibold text-bordeaux transition hover:bg-bordeaux hover:text-white">Demander une soumission</a>
+  </div>
+</section>
+
+{% endblock %}

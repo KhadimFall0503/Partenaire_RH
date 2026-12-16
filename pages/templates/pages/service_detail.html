@@ -1,0 +1,147 @@
+{% extends "pages/base.html" %}
+
+{% block content %}
+<section class="mx-auto max-w-[1440px] px-6 pb-20 pt-14 lg:px-24">
+
+  <!-- Fil d'Ariane -->
+  <nav class="flex flex-wrap items-center gap-1.5 text-[13.5px] text-gris" aria-label="Fil d'Ariane">
+    <a href="{% url 'accueil' %}" class="transition hover:text-bordeaux">Accueil</a>
+    <span class="text-gray-300">/</span>
+    <a href="{% url 'services' %}" class="transition hover:text-bordeaux">Services</a>
+    <span class="text-gray-300">/</span>
+    <a href="{% url 'services' %}#{{ service.categorie.slug }}" class="transition hover:text-bordeaux">{{ service.categorie.nom }}</a>
+    <span class="text-gray-300">/</span>
+    <span class="font-semibold text-encre">{{ service.nom }}</span>
+  </nav>
+
+  <div class="mt-8 grid gap-14 lg:grid-cols-[1fr_390px]">
+
+    <!-- Contenu principal -->
+    <div>
+      <div class="flex flex-wrap gap-2">
+        <a href="{% url 'services' %}#{{ service.categorie.slug }}"
+           class="rounded-full bg-bordeaux-pale px-3 py-1 text-xs font-semibold text-bordeaux transition hover:bg-bordeaux hover:text-white">{{ service.categorie.nom }}</a>
+        <span class="rounded-full bg-[#ECEDEE] px-3 py-1 text-xs font-semibold text-[#4b4f53]">{{ service.get_clientele_display }}</span>
+      </div>
+
+      <h1 class="mt-5 font-titre text-[44px] font-semibold leading-[1.08] tracking-tight lg:text-[54px]">{{ service.nom }}</h1>
+
+      {% if service.description %}
+        <p class="mt-5 max-w-3xl text-lg leading-relaxed text-[#4A4A48]">{{ service.description|linebreaksbr }}</p>
+      {% endif %}
+
+      {% if service.problematique %}
+        <div class="mt-10 rounded-2xl border border-ligne border-l-4 border-l-bordeaux bg-white p-7">
+          <p class="text-xs font-bold uppercase tracking-[0.14em] text-bordeaux">La problématique</p>
+          <p class="mt-3 text-[17px] leading-relaxed text-encre">{{ service.problematique|linebreaksbr }}</p>
+        </div>
+      {% endif %}
+
+      {% if service.liste_prestations or service.liste_livrables %}
+        <div class="mt-6 grid gap-6 md:grid-cols-2">
+          {% if service.liste_prestations %}
+            <div class="rounded-2xl border border-ligne bg-white p-7">
+              <p class="text-xs font-bold uppercase tracking-[0.14em] text-bordeaux">Prestations incluses</p>
+              <ul class="mt-5 space-y-3">
+                {% for p in service.liste_prestations %}
+                  <li class="flex items-start gap-3 leading-relaxed text-[#4A4A48]">
+                    <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-bordeaux-pale text-bordeaux">
+                      <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"/></svg>
+                    </span>{{ p }}
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+          {% if service.liste_livrables %}
+            <div class="rounded-2xl border border-ligne bg-white p-7">
+              <p class="text-xs font-bold uppercase tracking-[0.14em] text-bordeaux">Livrables</p>
+              <ul class="mt-5 space-y-3">
+                {% for l in service.liste_livrables %}
+                  <li class="flex items-start gap-3 leading-relaxed text-[#4A4A48]">
+                    <svg class="mt-0.5 h-5 w-5 shrink-0 text-bordeaux" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 3h7l5 5v13H7a2 2 0 01-2-2V5a2 2 0 012-2zM14 3v5h5"/></svg>
+                    {{ l }}
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <!-- Informations clés -->
+      <div class="mt-6 grid gap-6 rounded-2xl border border-ligne bg-white p-7 sm:grid-cols-3">
+        <div class="flex items-start gap-3">
+          <svg class="mt-0.5 h-5 w-5 shrink-0 text-bordeaux" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>
+          <div>
+            <p class="text-[13px] text-gris">Clientèle</p>
+            <p class="mt-0.5 font-semibold">{{ service.get_clientele_display }}</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-3">
+          <svg class="mt-0.5 h-5 w-5 shrink-0 text-bordeaux" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-5-3.9M9 20H2v-2a4 4 0 014-4h3a4 4 0 014 4v2zM12 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <div>
+            <p class="text-[13px] text-gris">Modalité</p>
+            <p class="mt-0.5 font-semibold">{{ service.modalite|default:"À convenir" }}</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-3">
+          <svg class="mt-0.5 h-5 w-5 shrink-0 text-bordeaux" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
+          <div>
+            <p class="text-[13px] text-gris">Durée indicative</p>
+            <p class="mt-0.5 font-semibold">{{ service.duree_indicative|default:"Selon le mandat" }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Colonne d'action -->
+    <aside class="lg:sticky lg:top-28 lg:self-start">
+      <div class="rounded-2xl border border-ligne bg-white p-7 shadow-[0_20px_50px_rgba(43,26,32,.06)]">
+        <p class="text-xs font-bold uppercase tracking-[0.14em] text-bordeaux">Passer à l'action</p>
+        <h3 class="mt-2.5 font-titre text-[28px] font-semibold leading-tight">Obtenez une estimation</h3>
+        <p class="mt-2 text-[14.5px] leading-relaxed text-[#4A4A48]">Décrivez votre besoin, nous vous répondons avec une proposition adaptée.</p>
+
+        <a href="#" class="group mt-6 flex items-center justify-center gap-2 rounded-lg bg-bordeaux px-6 py-3.5 font-semibold text-white transition hover:bg-bordeaux-fonce">
+          Demander une soumission
+          <svg class="h-4 w-4 transition group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a href="#" class="mt-3 flex justify-center rounded-lg border-[1.5px] border-bordeaux px-6 py-3.5 font-semibold text-bordeaux transition hover:bg-bordeaux hover:text-white">
+          Réserver une consultation gratuite
+        </a>
+
+        {% if forfaits %}
+          <div class="mt-7 border-t border-ligne pt-5">
+            <p class="text-[13px] text-gris">Inclus dans les forfaits</p>
+            <div class="mt-2.5 flex flex-wrap gap-2">
+              {% for f in forfaits %}
+                <a href="{% url 'forfaits' %}?type={{ f.type.slug }}"
+                   class="rounded-full border border-ligne px-3 py-1 text-sm font-semibold transition hover:border-bordeaux hover:text-bordeaux">{{ f.nom }}</a>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+
+        <p class="mt-6 flex items-center gap-2 text-xs text-gris">
+          <svg class="h-4 w-4 shrink-0 text-bordeaux" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/></svg>
+          Renseignements protégés (Loi 25)
+        </p>
+      </div>
+
+      {% if services_lies %}
+        <div class="mt-5 rounded-2xl border border-ligne bg-white p-6">
+          <p class="text-[13px] text-gris">Services liés</p>
+          <div class="mt-3 divide-y divide-ligne">
+            {% for s in services_lies %}
+              <a href="{{ s.get_absolute_url }}" class="group flex items-center justify-between gap-3 py-3 font-semibold transition hover:text-bordeaux">
+                {{ s.nom }}
+                <svg class="h-4 w-4 shrink-0 text-bordeaux transition group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </aside>
+  </div>
+</section>
+{% endblock %}
