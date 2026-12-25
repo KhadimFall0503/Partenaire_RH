@@ -1,0 +1,102 @@
+{% extends "admin/index.html" %}
+{% load admin_rh %}
+
+{% block coltype %}colM{% endblock %}
+{% block nav-sidebar %}{% include "admin/rh_sidebar.html" %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block sidebar %}{% endblock %}
+
+{% block content %}
+{% tableau_de_bord as tdb %}
+
+<div class="rh-dash">
+
+  <div class="rh-dash-entete">
+    <div>
+      <h1>Bonjour {{ user.first_name|default:user.username }}</h1>
+      <p>Activité des 30 derniers jours</p>
+    </div>
+    <div class="rh-actions">
+      <a href="{% url 'admin:pages_ressource_add' %}" class="rh-bouton">+ Publier un article</a>
+      <a href="{% url 'admin:pages_service_add' %}" class="rh-bouton rh-bouton--plein">+ Nouveau service</a>
+    </div>
+  </div>
+
+  <!-- Statistiques dans une seule carte -->
+  <div class="rh-stats">
+    {% for s in tdb.stats %}
+      <div class="rh-stat">
+        <p class="rh-stat-titre">{{ s.titre }}</p>
+        <p class="rh-stat-valeur">{{ s.valeur }}</p>
+        <p class="rh-stat-detail">{{ s.detail }}</p>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="rh-grille">
+    <!-- Dernières demandes -->
+    <section class="rh-panneau">
+      <div class="rh-panneau-entete">
+        <h2>Dernières demandes</h2>
+        <a href="{% url 'admin:pages_demandecontact_changelist' %}">Tout voir →</a>
+      </div>
+      <table class="rh-table">
+        <thead>
+          <tr><th>Reçue</th><th>Type</th><th>Organisation</th><th>Clientèle</th><th>Statut</th></tr>
+        </thead>
+        <tbody>
+          {% for d in tdb.dernieres %}
+            <tr>
+              <td class="rh-quiet">{{ d.cree_le|date:"j M, G \h i" }}</td>
+              <td><strong>Contact</strong></td>
+              <td><a href="{% url 'admin:pages_demandecontact_change' d.pk %}">{{ d.organisation }}</a></td>
+              <td>{{ d.type_organisation }}</td>
+              <td><span class="rh-badge rh-badge--{{ d.statut }}">{{ d.get_statut_display }}</span></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="rh-vide">Aucune demande pour l'instant.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Prochains rendez-vous -->
+    <section class="rh-panneau">
+      <div class="rh-panneau-entete">
+        <h2>Prochains rendez-vous</h2>
+        <a href="{% url 'admin:pages_rendezvous_changelist' %}">Tout voir →</a>
+      </div>
+      {% for r in tdb.prochains %}
+        <a href="{% url 'admin:pages_rendezvous_change' r.pk %}" class="rh-rdv">
+          <span class="rh-rdv-date">
+            <strong>{{ r.debut|date:"j" }}</strong>
+            <small>{{ r.debut|date:"M"|upper }}</small>
+          </span>
+          <span>
+            <strong class="rh-rdv-nom">{{ r.organisation }}</strong>
+            <span class="rh-quiet">{{ r.debut|date:"G \h i" }} · {{ r.get_mode_display }}</span>
+          </span>
+        </a>
+      {% empty %}
+        <div class="rh-rdv-vide">
+          <span class="rh-rdv-icone">📅</span>
+          <p>Aucun rendez-vous à venir.</p>
+        </div>
+      {% endfor %}
+    </section>
+  </div>
+
+  <!-- Graphique pleine largeur -->
+  <section class="rh-panneau rh-panneau--graphique">
+    <div class="rh-panneau-entete"><h2>Demandes reçues par semaine</h2></div>
+    <div class="rh-barres">
+      {% for s in tdb.semaines %}
+        <div class="rh-barre-col" title="{{ s.nb }} demande{{ s.nb|pluralize }}">
+          <span class="rh-barre{% if s.actuelle %} rh-barre--actuelle{% endif %}" style="height: {{ s.hauteur }}%"></span>
+          <span class="rh-barre-label">{{ s.label }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

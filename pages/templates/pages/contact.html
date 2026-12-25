@@ -1,0 +1,109 @@
+{% extends "pages/base.html" %}
+
+{% block title %}Contact | Partenaire RH et opérations{% endblock %}
+
+{% block content %}
+
+<section class="relative overflow-hidden">
+  <div class="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-bordeaux/10 blur-3xl"></div>
+
+  <div class="relative mx-auto max-w-[1440px] px-6 pb-12 pt-16 text-center lg:px-24">
+    <span class="inline-flex items-center gap-2 rounded-full border border-bordeaux/15 bg-white/70 px-4 py-1.5 text-[12.5px] font-semibold uppercase tracking-[0.14em] text-bordeaux">
+      <span class="h-1.5 w-1.5 rounded-full bg-bordeaux"></span> Contact
+    </span>
+
+    <h1 class="mx-auto mt-6 max-w-3xl font-titre text-5xl font-semibold leading-[1.05] tracking-tight text-encre lg:text-[60px]">
+      Parlons de votre <em class="text-bordeaux">organisation</em>
+    </h1>
+    <p class="mx-auto mt-5 max-w-[620px] text-lg leading-relaxed text-[#4A4A48]">
+      Écrivez-nous : nous vous répondons rapidement.
+    </p>
+
+    <div class="mt-9">
+      {% include "pages/includes/onglets_contact.html" with actif="contact" %}
+    </div>
+  </div>
+</section>
+
+<section class="mx-auto max-w-[1200px] px-6 pb-24">
+  <div class="grid gap-14 lg:grid-cols-[340px_1fr]">
+
+    <aside class="space-y-8 border-t border-encre/80 pt-6">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.12em] text-gris">Avant d'écrire</p>
+        <p class="mt-2 leading-relaxed text-[#4A4A48]">
+          Vous connaissez déjà votre besoin ? La
+          <a href="#" class="font-semibold text-bordeaux underline underline-offset-2">demande de soumission</a>
+          est plus rapide.
+        </p>
+      </div>
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.12em] text-gris">Région desservie</p>
+        <p class="mt-2 font-semibold text-encre">Tout le Québec</p>
+      </div>
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.12em] text-gris">Clientèles</p>
+        <p class="mt-2 font-semibold text-encre">PME et OBNL</p>
+      </div>
+      <p class="flex items-start gap-2 text-sm text-gris">
+        <svg class="h-5 w-5 shrink-0 text-bordeaux" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/>
+        </svg>
+        Vos renseignements sont protégés conformément à la Loi 25.
+      </p>
+    </aside>
+
+    <form method="post" novalidate class="rounded-2xl border border-ligne bg-white p-6 sm:p-8 lg:p-10">
+      {% csrf_token %}
+
+      {% if form.errors %}
+        <div class="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          Veuillez corriger les champs indiqués ci-dessous.
+        </div>
+      {% endif %}
+
+      <div class="hidden" aria-hidden="true">
+        <input type="text" name="site_web" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        {% include "pages/includes/champ.html" with champ=form.nom %}
+        {% include "pages/includes/champ.html" with champ=form.organisation %}
+        {% include "pages/includes/champ.html" with champ=form.courriel %}
+        {% include "pages/includes/champ.html" with champ=form.telephone %}
+        {% include "pages/includes/champ.html" with champ=form.type_organisation %}
+        {% include "pages/includes/champ.html" with champ=form.secteur %}
+        {% include "pages/includes/champ.html" with champ=form.taille %}
+        {% include "pages/includes/champ.html" with champ=form.moyen_communication %}
+        {% include "pages/includes/champ.html" with champ=form.objet pleine=True %}
+        {% include "pages/includes/champ.html" with champ=form.description pleine=True %}
+      </div>
+
+      <label class="mt-6 flex cursor-pointer items-start gap-3 text-[14px] leading-relaxed text-[#4A4A48]">
+        <input type="checkbox" name="consentement" {% if form.consentement.value %}checked{% endif %}
+               class="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded-md border-[#D6CFC3] accent-bordeaux">
+        <span>
+          J'accepte que Partenaire RH et opérations utilise ces renseignements pour répondre à ma demande,
+          selon la <a href="#" class="underline underline-offset-2">politique de confidentialité</a>.
+          <span class="text-bordeaux">*</span>
+        </span>
+      </label>
+      {% for erreur in form.consentement.errors %}
+        <p class="ml-8 mt-1 text-[13px] font-medium text-red-700">{{ erreur }}</p>
+      {% endfor %}
+
+      <div class="mt-8 flex flex-wrap items-center justify-between gap-4">
+        <span class="text-xs text-gris">Accusé de réception envoyé par courriel.</span>
+        <button type="submit"
+                class="group inline-flex items-center gap-2 rounded-lg bg-bordeaux px-7 py-3.5 font-semibold text-white transition hover:bg-bordeaux-fonce">
+          Envoyer ma demande
+          <svg class="h-4 w-4 transition group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/>
+          </svg>
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+
+{% endblock %}

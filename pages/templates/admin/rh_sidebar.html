@@ -1,0 +1,32 @@
+{% load admin_rh %}
+{% menu_admin as groupes %}
+
+<aside class="rh-sidebar">
+  <a href="{% url 'admin:index' %}" class="rh-marque">
+    <span class="rh-logo">RH</span>
+    <span class="rh-marque-texte"><strong>Administration</strong><small>Partenaire RH</small></span>
+  </a>
+
+  <nav class="rh-menu">
+    {% for g in groupes %}
+      {% if not forloop.first %}<p class="rh-menu-titre">{{ g.titre }}</p>{% endif %}
+      {% for i in g.items %}
+        <a href="{{ i.url }}" class="rh-menu-lien{% if i.actif %} actif{% endif %}">{{ i.libelle }}</a>
+      {% endfor %}
+    {% endfor %}
+  </nav>
+
+  <div class="rh-sidebar-pied">
+    <p class="rh-utilisateur">
+      {{ user.first_name|default:user.username }} · {% if user.is_superuser %}Administratrice{% else %}Équipe{% endif %}
+    </p>
+    <div class="rh-sidebar-liens">
+      <a href="/" target="_blank" rel="noopener">Voir le site ↗</a>
+      <a href="{% url 'admin:password_change' %}">Mot de passe</a>
+    </div>
+    <form method="post" action="{% url 'admin:logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="rh-deconnexion">Se déconnecter</button>
+    </form>
+  </div>
+</aside>

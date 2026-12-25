@@ -1,0 +1,14 @@
+<nav class="inline-flex flex-wrap justify-center gap-1 rounded-full border border-ligne bg-white p-1.5 text-[14.5px] shadow-[0_6px_24px_rgba(43,26,32,.08)]">
+  <a href="{% url 'consultation' %}"
+     class="rounded-full px-5 py-2.5 transition {% if actif == 'consultation' %}bg-bordeaux font-semibold text-white shadow-md{% else %}text-[#4A4A48] hover:text-bordeaux{% endif %}">
+    Consultation gratuite
+  </a>
+  <a href="{% url 'contact' %}"
+     class="rounded-full px-5 py-2.5 transition {% if actif == 'contact' %}bg-bordeaux font-semibold text-white shadow-md{% else %}text-[#4A4A48] hover:text-bordeaux{% endif %}">
+    Écrire un message
+  </a>
+  <a href="#"
+     class="rounded-full px-5 py-2.5 transition {% if actif == 'soumission' %}bg-bordeaux font-semibold text-white shadow-md{% else %}text-[#4A4A48] hover:text-bordeaux{% endif %}">
+    Demande de soumission
+  </a>
+</nav>

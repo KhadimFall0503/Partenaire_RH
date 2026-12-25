@@ -1,0 +1,20 @@
+<label class="flex flex-col gap-2 {% if pleine %}sm:col-span-2{% endif %}">
+  <span class="text-[13.5px] font-semibold text-encre">
+    {{ champ.label }}{% if champ.field.required %} <span class="text-bordeaux">*</span>{% endif %}
+  </span>
+
+  {% if champ.field.widget.input_type == "select" %}
+    <span class="relative block">
+      {{ champ }}
+      <svg class="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gris" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
+      </svg>
+    </span>
+  {% else %}
+    {{ champ }}
+  {% endif %}
+
+  {% for erreur in champ.errors %}
+    <span class="text-[13px] font-medium text-red-700">{{ erreur }}</span>
+  {% endfor %}
+</label>

@@ -1,0 +1,72 @@
+{% extends "pages/base.html" %}
+
+{% block title %}Message reçu | Partenaire RH et opérations{% endblock %}
+
+{% block content %}
+
+<section class="relative overflow-hidden">
+  <div class="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-bordeaux/10 blur-3xl"></div>
+
+  <div class="relative mx-auto max-w-[680px] px-6 pb-24 pt-20 text-center">
+
+    <!-- Icône de confirmation -->
+    <span class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-bordeaux text-white shadow-lg">
+      <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"/>
+      </svg>
+    </span>
+
+    <h1 class="mt-8 font-titre text-5xl font-semibold leading-[1.05] tracking-tight text-encre">
+      Merci, votre message est bien reçu
+    </h1>
+
+    <p class="mx-auto mt-5 max-w-[540px] text-lg leading-relaxed text-[#4A4A48]">
+      {% if demande %}
+        Un accusé de réception vient d'être envoyé à
+        <strong class="text-encre">{{ demande.courriel }}</strong>.
+      {% else %}
+        Un accusé de réception vient de vous être envoyé par courriel.
+      {% endif %}
+      Nous lisons votre message et revenons vers vous rapidement.
+    </p>
+
+    <!-- Récapitulatif -->
+    {% if demande %}
+      <dl class="mx-auto mt-10 max-w-md border-y border-ligne text-left">
+        <div class="px-2 pt-5">
+          <dt class="text-xs font-semibold uppercase tracking-[0.12em] text-gris">Votre demande</dt>
+        </div>
+        <div class="flex justify-between gap-6 border-b border-ligne px-2 py-4">
+          <dt class="text-gris">Numéro</dt>
+          <dd class="font-semibold text-encre">{{ demande.numero }}</dd>
+        </div>
+        <div class="flex justify-between gap-6 border-b border-ligne px-2 py-4">
+          <dt class="text-gris">Objet</dt>
+          <dd class="text-right font-semibold text-encre">{{ demande.objet }}</dd>
+        </div>
+        <div class="flex items-center justify-between gap-6 px-2 py-4">
+          <dt class="text-gris">Statut</dt>
+          <dd>
+            <span class="rounded-full bg-bordeaux-pale px-3 py-1 text-sm font-semibold text-bordeaux">
+              {{ demande.get_statut_display }}
+            </span>
+          </dd>
+        </div>
+      </dl>
+    {% endif %}
+
+    <!-- Boutons -->
+    <div class="mt-10 flex flex-wrap justify-center gap-3">
+      <a href="{% url 'accueil' %}"
+         class="rounded-lg bg-bordeaux px-7 py-3.5 font-semibold text-white transition hover:bg-bordeaux-fonce">
+        Retour à l'accueil
+      </a>
+      <a href="{% url 'ressources' %}"
+         class="rounded-lg border-[1.5px] border-bordeaux px-7 py-3.5 font-semibold text-bordeaux transition hover:bg-bordeaux-pale">
+        Lire nos ressources
+      </a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

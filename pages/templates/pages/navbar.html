@@ -26,12 +26,12 @@
            class="relative py-2 transition hover:text-bordeaux after:absolute after:-bottom-0.5 after:left-0 after:h-0.5 after:bg-bordeaux after:transition-all after:duration-300 {% if page == 'forfaits' %}font-semibold text-bordeaux after:w-full{% else %}after:w-0 hover:after:w-full{% endif %}">Forfaits</a>
       </li>
       <li><a href="{% url 'missions' %}" class="relative whitespace-nowrap py-2 transition hover:text-bordeaux after:absolute after:-bottom-0.5 after:left-0 after:h-0.5 after:w-0 after:bg-bordeaux after:transition-all after:duration-300 hover:after:w-full">Missions PME et OBNL</a></li>
-      <li><a href="#" class="relative py-2 transition hover:text-bordeaux after:absolute after:-bottom-0.5 after:left-0 after:h-0.5 after:w-0 after:bg-bordeaux after:transition-all after:duration-300 hover:after:w-full">Ressources</a></li>
-      <li><a href="#" class="relative py-2 transition hover:text-bordeaux after:absolute after:-bottom-0.5 after:left-0 after:h-0.5 after:w-0 after:bg-bordeaux after:transition-all after:duration-300 hover:after:w-full">Contact</a></li>
+      <li><a href="{% url 'ressources' %}" class="relative py-2 transition hover:text-bordeaux after:absolute after:-bottom-0.5 after:left-0 after:h-0.5 after:w-0 after:bg-bordeaux after:transition-all after:duration-300 hover:after:w-full">Ressources</a></li>
+      <li><a href="{% url 'contact' %}" class="relative py-2 transition hover:text-bordeaux after:absolute after:-bottom-0.5 after:left-0 after:h-0.5 after:w-0 after:bg-bordeaux after:transition-all after:duration-300 hover:after:w-full">Contact</a></li>
     </ul>
 
     <!-- Bouton d'action -->
-    <a href="#" class="group ml-8 hidden shrink-0 items-center gap-2 rounded-lg bg-bordeaux px-4 py-2.5 text-[13.5px] font-semibold text-white shadow-[0_6px_16px_rgba(122,31,61,.2)] transition hover:bg-bordeaux-fonce lg:inline-flex">
+    <a href="{% url 'consultation' %}" class="group ml-8 hidden shrink-0 items-center gap-2 rounded-lg bg-bordeaux px-4 py-2.5 text-[13.5px] font-semibold text-white shadow-[0_6px_16px_rgba(122,31,61,.2)] transition hover:bg-bordeaux-fonce lg:inline-flex">
       <span class="xl:hidden">Consultation gratuite</span>
       <span class="hidden xl:inline">Réserver une consultation gratuite</span>
       <svg class="h-3.5 w-3.5 transition group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -57,9 +57,9 @@
       Forfaits {% if page == 'forfaits' %}<span class="h-1.5 w-1.5 rounded-full bg-bordeaux"></span>{% endif %}
     </a>
     <a href="{% url 'missions' %}" class="block border-b border-ligne py-4">Missions PME et OBNL</a>
-    <a href="#" class="block border-b border-ligne py-4">Ressources</a>
-    <a href="#" class="block border-b border-ligne py-4">Contact</a>
-    <a href="#" class="mt-6 flex justify-center rounded-lg bg-bordeaux py-3.5 font-semibold text-white">Réserver une consultation gratuite</a>
+    <a href="{% url 'ressources' %}" class="block border-b border-ligne py-4">Ressources</a>
+    <a href="{% url 'contact' %}" class="block border-b border-ligne py-4">Contact</a>
+    <a href="{% url 'consultation' %}" class="mt-6 flex justify-center rounded-lg bg-bordeaux py-3.5 font-semibold text-white">Réserver une consultation gratuite</a>
   </div>
 </header>
 {% endwith %}
