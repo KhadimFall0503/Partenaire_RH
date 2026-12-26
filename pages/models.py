@@ -5,7 +5,8 @@ from django.utils import timezone
 from django.utils.text import slugify
 import uuid
 from datetime import timedelta
-
+from django.conf import settings
+from django.core.files.storage import FileSystemStorage
 from .dates_fr import date_fr, heure_fr
 
 
@@ -379,7 +380,10 @@ class RendezVous(models.Model):
     )
     besoin = models.TextField("décrivez brièvement votre besoin", max_length=2000, blank=True)
 
-    consentement_le = models.DateTimeField("consentement donné le")
+    consentement_le = models.DateTimeField(
+        "consentement donné en ligne le", null=True, blank=True,
+        help_text="Rempli automatiquement lors d'une réservation sur le site.",
+    )
     statut = models.CharField(max_length=10, choices=Statut.choices, default=Statut.CONFIRME)
     lien_visio = models.URLField("lien de visioconférence", blank=True)
     note_interne = models.TextField(blank=True)
@@ -391,11 +395,11 @@ class RendezVous(models.Model):
         verbose_name = "rendez-vous"
         verbose_name_plural = "rendez-vous"
         constraints = [
-            # Un seul rendez-vous confirmé par plage horaire
             models.UniqueConstraint(
                 fields=["debut"],
                 condition=models.Q(statut="confirme"),
                 name="rendezvous_plage_unique",
+                violation_error_message="Un rendez-vous confirmé existe déjà à cette date et heure.",
             ),
         ]
 
@@ -411,3 +415,224 @@ class RendezVous(models.Model):
     def quand(self):
         debut = timezone.localtime(self.debut)
         return f"{date_fr(debut.date()).capitalize()} à {heure_fr(debut)}"
+    
+    
+class Diagnostic(models.Model):
+    class Besoin(models.TextChoices):
+        RECRUTEMENT = "recrutement", "Recrutement et intégration"
+        ADMINISTRATION = "administration", "Gestion administrative du personnel"
+        STRUCTURATION = "structuration", "Structuration des pratiques RH"
+        OPERATIONS = "operations", "Organisation des opérations"
+        GOUVERNANCE = "gouvernance", "Gestion de projets et gouvernance (OBNL)"
+        MENSUEL = "mensuel", "Accompagnement RH mensuel"
+        INCONNU = "inconnu", "Je ne sais pas encore"
+
+    class Taille(models.TextChoices):
+        T1 = "1-9", "1 à 9 personnes"
+        T2 = "10-49", "10 à 49 personnes"
+        T3 = "50-99", "50 à 99 personnes"
+        T4 = "100+", "100 personnes et plus"
+
+    class Intervention(models.TextChoices):
+        PONCTUEL = "ponctuel", "Un besoin ponctuel"
+        PROJET = "projet", "Un projet précis"
+        REGULIER = "regulier", "Un accompagnement régulier"
+        INCONNU = "inconnu", "Je ne sais pas encore"
+
+    class Echeance(models.TextChoices):
+        URGENT = "urgent", "Dès que possible"
+        TROIS_MOIS = "3mois", "D'ici 3 mois"
+        PLUS_TARD = "plus_tard", "Dans plus de 3 mois"
+        INFO = "info", "Je m'informe pour l'instant"
+
+    class Statut(models.TextChoices):
+        NON_LU = "non_lu", "Non lu"
+        LU = "lu", "Lu"
+
+    type_organisation = models.CharField(
+        "type d'organisation",
+        max_length=20,
+        choices=[(Clientele.PME, "PME"), (Clientele.OBNL, "OBNL")],
+    )
+    besoin = models.CharField("principal besoin", max_length=20, choices=Besoin.choices)
+    taille = models.CharField("taille", max_length=10, choices=Taille.choices)
+    intervention = models.CharField("type d'intervention", max_length=10, choices=Intervention.choices)
+    echeance = models.CharField("échéance", max_length=10, choices=Echeance.choices)
+
+    services = models.ManyToManyField(
+        Service, blank=True, related_name="diagnostics", verbose_name="services recommandés"
+    )
+    type_forfait = models.ForeignKey(
+        TypeForfait, null=True, blank=True, on_delete=models.SET_NULL, verbose_name="formule suggérée"
+    )
+    statut = models.CharField(max_length=10, choices=Statut.choices, default=Statut.NON_LU)
+    jeton = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    cree_le = models.DateTimeField("complété le", auto_now_add=True)
+
+    class Meta:
+        ordering = ["-cree_le"]
+        verbose_name = "diagnostic"
+        verbose_name_plural = "diagnostics"
+
+    def __str__(self):
+        return f"Diagnostic {self.pk} · {self.resume}"
+
+    @property
+    def resume(self):
+        return (
+            f"{self.get_type_organisation_display()} · "
+            f"{self.get_besoin_display()} · "
+            f"{self.get_intervention_display()}"
+        )
+        
+def stockage_prive():
+    return FileSystemStorage(location=settings.BASE_DIR / "prive")
+
+
+def chemin_piece_jointe(instance, nom_fichier):
+    extension = nom_fichier.rsplit(".", 1)[-1].lower()
+    return f"soumissions/{timezone.now():%Y/%m}/{uuid.uuid4().hex}.{extension}"
+
+
+class DemandeSoumission(models.Model):
+    class TypeOrganisation(models.TextChoices):
+        PME = "PME", "PME"
+        OBNL = "OBNL", "OBNL"
+
+    class Intervention(models.TextChoices):
+        PONCTUELLE = "ponctuelle", "Ponctuelle"
+        PROJET = "projet", "Projet"
+        MENSUEL = "mensuel", "Accompagnement mensuel"
+
+    class Budget(models.TextChoices):
+        MOINS_5000 = "moins_5000", "Moins de 5 000 $"
+        DE_5000_A_10000 = "5000_10000", "5 000 $ à 10 000 $"
+        DE_10000_A_25000 = "10000_25000", "10 000 $ à 25 000 $"
+        PLUS_25000 = "plus_25000", "Plus de 25 000 $"
+        INCONNU = "inconnu", "Je ne sais pas encore"
+
+    class Statut(models.TextChoices):
+        NOUVELLE = "nouvelle", "Nouvelle"
+        ANALYSE = "analyse", "En analyse"
+        PROPOSITION = "proposition", "Proposition envoyée"
+        ACCEPTEE = "acceptee", "Acceptée"
+        REFUSEE = "refusee", "Refusée"
+
+    nom = models.CharField("nom et prénom du demandeur", max_length=120)
+    organisation = models.CharField("nom de l'organisation", max_length=150)
+    courriel = models.EmailField()
+    telephone = models.CharField("téléphone", max_length=30)
+    type_organisation = models.CharField(
+        "type d'organisation", max_length=10,
+        choices=TypeOrganisation.choices, default=TypeOrganisation.PME,
+    )
+    nb_personnes = models.PositiveIntegerField("nombre d'employés ou de bénévoles")
+
+    service = models.ForeignKey(
+        Service, null=True, on_delete=models.SET_NULL,
+        related_name="soumissions", verbose_name="service recherché",
+    )
+    echeancier = models.CharField("échéancier souhaité", max_length=120, blank=True)
+    intervention = models.CharField(
+        "type d'intervention souhaité", max_length=12,
+        choices=Intervention.choices, default=Intervention.PROJET,
+    )
+    description = models.TextField("description détaillée du mandat", max_length=5000)
+    budget = models.CharField("budget estimatif", max_length=15, choices=Budget.choices, blank=True)
+    fichier = models.FileField(
+        "document pertinent", upload_to=chemin_piece_jointe, storage=stockage_prive, blank=True,
+        validators=[FileExtensionValidator(["pdf", "doc", "docx", "xls", "xlsx"])],
+    )
+    nom_fichier = models.CharField("nom du fichier", max_length=255, blank=True)
+
+    consentement_le = models.DateTimeField("consentement donné le")
+    statut = models.CharField(max_length=12, choices=Statut.choices, default=Statut.NOUVELLE)
+    note_interne = models.TextField(blank=True)
+    cree_le = models.DateTimeField("reçue le", auto_now_add=True)
+
+    class Meta:
+        ordering = ["-cree_le"]
+        verbose_name = "demande de soumission"
+        verbose_name_plural = "demandes de soumission"
+
+    def __str__(self):
+        return f"{self.numero} · {self.organisation}"
+
+    @property
+    def numero(self):
+        annee = self.cree_le.year if self.cree_le else timezone.now().year
+        return f"S-{annee}-{self.pk:03d}"
+
+
+class HistoriqueSoumission(models.Model):
+    soumission = models.ForeignKey(DemandeSoumission, on_delete=models.CASCADE, related_name="historique")
+    statut = models.CharField(max_length=12, choices=DemandeSoumission.Statut.choices)
+    par = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+    le = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-le"]
+        verbose_name = "changement de statut"
+        verbose_name_plural = "historique"
+
+    def __str__(self):
+        auteur = self.par.get_full_name() or self.par.username if self.par else "Système"
+        return f"{self.get_statut_display()} par {auteur}"
+    
+class Page(models.Model):
+    titre = models.CharField(max_length=150)
+    slug = models.SlugField(unique=True)
+    contenu = models.TextField(
+        help_text="Ligne vide entre les paragraphes. « ## Titre » pour un sous-titre, « - élément » pour une liste."
+    )
+    publie = models.BooleanField("publiée", default=True)
+    mis_a_jour = models.DateTimeField("mise à jour", auto_now=True)
+
+    class Meta:
+        ordering = ["titre"]
+        verbose_name = "page"
+        verbose_name_plural = "pages"
+
+    def __str__(self):
+        return self.titre
+
+    def get_absolute_url(self):
+        return reverse("page", args=[self.slug])
+
+    blocs = Ressource.blocs
+
+
+class Parametres(models.Model):
+    nom_entreprise = models.CharField("nom de l'entreprise", max_length=150, default="Partenaire RH et opérations")
+    courriel_public = models.EmailField("courriel affiché sur le site", blank=True)
+    telephone = models.CharField("téléphone", max_length=30, blank=True)
+    region = models.CharField("région desservie", max_length=120, default="Tout le Québec")
+    courriel_notifications = models.EmailField(
+        "courriel des notifications", blank=True,
+        help_text="Reçoit les avis de demandes, soumissions, rendez-vous et diagnostics.",
+    )
+    responsable_rp = models.CharField(
+        "responsable de la protection des renseignements personnels", max_length=150, blank=True
+    )
+    delai_minimum_heures = models.PositiveSmallIntegerField(
+        "délai minimum avant un rendez-vous (heures)", default=12
+    )
+    horizon_jours = models.PositiveSmallIntegerField("réservation possible jusqu'à (jours)", default=60)
+    linkedin = models.URLField(blank=True)
+    facebook = models.URLField(blank=True)
+
+    class Meta:
+        verbose_name = "paramètres du site"
+        verbose_name_plural = "paramètres du site"
+
+    def __str__(self):
+        return "Paramètres du site"
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def charger(cls):
+        parametres, _ = cls.objects.get_or_create(pk=1)
+        return parametres

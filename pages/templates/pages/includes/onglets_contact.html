@@ -7,7 +7,7 @@
      class="rounded-full px-5 py-2.5 transition {% if actif == 'contact' %}bg-bordeaux font-semibold text-white shadow-md{% else %}text-[#4A4A48] hover:text-bordeaux{% endif %}">
     Écrire un message
   </a>
-  <a href="#"
+  <a href="{% url 'soumission' %}"
      class="rounded-full px-5 py-2.5 transition {% if actif == 'soumission' %}bg-bordeaux font-semibold text-white shadow-md{% else %}text-[#4A4A48] hover:text-bordeaux{% endif %}">
     Demande de soumission
   </a>

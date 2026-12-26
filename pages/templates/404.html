@@ -1,0 +1,71 @@
+{% extends "pages/base.html" %}
+
+{% block title %}Page introuvable | Partenaire RH et opérations{% endblock %}
+
+{% block content %}
+
+<section class="relative overflow-hidden">
+  <div class="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-bordeaux/10 blur-3xl" aria-hidden="true"></div>
+
+  <div class="relative mx-auto max-w-[720px] px-6 pb-24 pt-20 text-center">
+    <p class="font-titre text-[120px] font-semibold leading-none tracking-tight text-bordeaux/20 sm:text-[160px]" aria-hidden="true">404</p>
+
+    <h1 class="-mt-4 font-titre text-4xl font-semibold leading-tight tracking-tight text-encre sm:text-5xl">
+      Cette page est <em class="text-bordeaux">introuvable</em>
+    </h1>
+    <p class="mx-auto mt-5 max-w-[520px] text-lg leading-relaxed text-[#4A4A48]">
+      Le lien est peut-être erroné, ou la page a été déplacée. Voici quelques pistes pour retrouver votre chemin.
+    </p>
+
+    <form action="{% url 'ressources' %}" method="get" role="search"
+          class="mx-auto mt-9 flex max-w-md items-center gap-2 rounded-2xl border border-ligne bg-white p-2 shadow-[0_6px_24px_rgba(43,26,32,.08)] focus-within:border-bordeaux">
+      <svg class="ml-3 h-5 w-5 shrink-0 text-gris" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
+      </svg>
+      <label for="recherche-404" class="sr-only">Rechercher dans les ressources</label>
+      <input id="recherche-404" type="search" name="q" placeholder="Rechercher un sujet…"
+             class="h-11 flex-1 bg-transparent px-2 text-[15px] text-encre placeholder:text-gray-400 focus:outline-none">
+      <button class="rounded-xl bg-bordeaux px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-bordeaux-fonce">Rechercher</button>
+    </form>
+
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <a href="{% url 'accueil' %}"
+         class="rounded-lg bg-bordeaux px-7 py-3.5 font-semibold text-white transition hover:bg-bordeaux-fonce">
+        Retour à l'accueil
+      </a>
+      <a href="{% url 'contact' %}"
+         class="rounded-lg border-[1.5px] border-bordeaux px-7 py-3.5 font-semibold text-bordeaux transition hover:bg-bordeaux-pale">
+        Nous écrire
+      </a>
+    </div>
+
+    <ul class="mx-auto mt-14 max-w-md border-t border-encre/80 text-left">
+      <li>
+        <a href="{% url 'services' %}" class="group flex items-center justify-between border-b border-ligne py-4">
+          <span class="font-titre text-xl font-semibold text-encre transition group-hover:text-bordeaux">Nos services</span>
+          <span class="text-bordeaux transition group-hover:translate-x-1" aria-hidden="true">→</span>
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'forfaits' %}" class="group flex items-center justify-between border-b border-ligne py-4">
+          <span class="font-titre text-xl font-semibold text-encre transition group-hover:text-bordeaux">Nos forfaits</span>
+          <span class="text-bordeaux transition group-hover:translate-x-1" aria-hidden="true">→</span>
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'diagnostic' %}" class="group flex items-center justify-between border-b border-ligne py-4">
+          <span class="font-titre text-xl font-semibold text-encre transition group-hover:text-bordeaux">Faire le diagnostic en 5 questions</span>
+          <span class="text-bordeaux transition group-hover:translate-x-1" aria-hidden="true">→</span>
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'consultation' %}" class="group flex items-center justify-between border-b border-ligne py-4">
+          <span class="font-titre text-xl font-semibold text-encre transition group-hover:text-bordeaux">Réserver une consultation gratuite</span>
+          <span class="text-bordeaux transition group-hover:translate-x-1" aria-hidden="true">→</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</section>
+
+{% endblock %}

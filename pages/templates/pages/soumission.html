@@ -1,0 +1,169 @@
+{% extends "pages/base.html" %}
+
+{% block title %}Demande de soumission | Partenaire RH et opérations{% endblock %}
+
+{% block content %}
+
+<style>
+  .rh-choix input:checked + span { border-color: #7A1F3D; background: #F3E6EA; color: #7A1F3D; font-weight: 600; }
+  .rh-choix input:checked + span .rh-rond { border-width: 5px; border-color: #7A1F3D; }
+  .rh-choix input:focus-visible + span { outline: 3px solid rgba(122, 31, 61, .25); outline-offset: 2px; }
+</style>
+
+<section class="relative overflow-hidden">
+  <div class="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-bordeaux/10 blur-3xl"></div>
+
+  <div class="relative mx-auto max-w-[1440px] px-6 pb-12 pt-16 text-center lg:px-24">
+    <span class="inline-flex items-center gap-2 rounded-full border border-bordeaux/15 bg-white/70 px-4 py-1.5 text-[12.5px] font-semibold uppercase tracking-[0.14em] text-bordeaux">
+      <span class="h-1.5 w-1.5 rounded-full bg-bordeaux"></span> Demande de soumission
+    </span>
+    <h1 class="mx-auto mt-6 max-w-3xl font-titre text-5xl font-semibold leading-[1.05] tracking-tight text-encre lg:text-[60px]">
+      Obtenez une <em class="text-bordeaux">estimation</em>
+    </h1>
+    <p class="mx-auto mt-5 max-w-[620px] text-lg leading-relaxed text-[#4A4A48]">
+      Pour les organisations qui connaissent leur besoin et souhaitent une proposition.
+    </p>
+    <div class="mt-9">
+      {% include "pages/includes/onglets_contact.html" with actif="soumission" %}
+    </div>
+  </div>
+</section>
+
+<section class="mx-auto max-w-[1200px] px-6 pb-24">
+  <div class="grid gap-14 lg:grid-cols-[1fr_320px]">
+
+    <form method="post" enctype="multipart/form-data" novalidate class="rounded-2xl border border-ligne bg-white p-6 sm:p-8 lg:p-10">
+      {% csrf_token %}
+
+      <div class="hidden" aria-hidden="true">
+        <input type="text" name="site_web" tabindex="-1" autocomplete="off">
+      </div>
+
+      {% if form.errors %}
+        <div class="mb-8 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          Veuillez corriger les champs indiqués ci-dessous.
+          {% if form.fichier.value or request.FILES %}Si vous aviez joint un fichier, sélectionnez-le de nouveau.{% endif %}
+        </div>
+      {% endif %}
+
+      <p class="mb-5 flex items-center gap-3 font-titre text-2xl font-semibold text-encre">
+        <span class="grid h-8 w-8 place-items-center rounded-full bg-bordeaux font-sans text-sm text-white">1</span>
+        Vous
+      </p>
+      <div class="grid gap-4 sm:grid-cols-2">
+        {% include "pages/includes/champ.html" with champ=form.nom %}
+        {% include "pages/includes/champ.html" with champ=form.organisation %}
+        {% include "pages/includes/champ.html" with champ=form.courriel %}
+        {% include "pages/includes/champ.html" with champ=form.telephone %}
+        {% include "pages/includes/champ.html" with champ=form.type_organisation %}
+        {% include "pages/includes/champ.html" with champ=form.nb_personnes %}
+      </div>
+
+      <p class="mb-5 mt-10 flex items-center gap-3 font-titre text-2xl font-semibold text-encre">
+        <span class="grid h-8 w-8 place-items-center rounded-full bg-bordeaux font-sans text-sm text-white">2</span>
+        Votre mandat
+      </p>
+      <div class="grid gap-4 sm:grid-cols-2">
+        {% include "pages/includes/champ.html" with champ=form.service %}
+        {% include "pages/includes/champ.html" with champ=form.echeancier %}
+      </div>
+
+      <p class="mt-5 text-[13.5px] font-semibold text-encre">Type d'intervention souhaité <span class="text-bordeaux">*</span></p>
+      <div class="mt-2 grid gap-2.5 sm:grid-cols-3">
+        {% for radio in form.intervention %}
+          <label class="rh-choix cursor-pointer">
+            {{ radio.tag }}
+            <span class="flex h-full items-center gap-3 rounded-xl border border-[#D6CFC3] bg-white px-4 py-3.5 text-[15px] text-encre transition hover:border-bordeaux">
+              <span class="rh-rond h-[18px] w-[18px] shrink-0 rounded-full border-2 border-gray-300 bg-white"></span>
+              {{ radio.choice_label }}
+            </span>
+          </label>
+        {% endfor %}
+      </div>
+      {% for erreur in form.intervention.errors %}
+        <p class="mt-2 text-[13px] font-medium text-red-700">{{ erreur }}</p>
+      {% endfor %}
+
+      <div class="mt-5 grid gap-4 sm:grid-cols-2">
+        {% include "pages/includes/champ.html" with champ=form.description pleine=True %}
+        {% include "pages/includes/champ.html" with champ=form.budget %}
+
+        <label class="flex flex-col gap-2">
+          <span class="text-[13.5px] font-semibold text-encre">{{ form.fichier.label }}</span>
+          <span class="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-bordeaux/50 bg-bordeaux-pale/40 px-4 text-sm font-semibold text-bordeaux transition hover:bg-bordeaux-pale">
+            {{ form.fichier }}
+            <span id="nom-fichier" class="truncate">⤒ Joindre un fichier · PDF, Word, Excel · 10 Mo</span>
+          </span>
+          {% for erreur in form.fichier.errors %}
+            <span class="text-[13px] font-medium text-red-700">{{ erreur }}</span>
+          {% endfor %}
+        </label>
+      </div>
+
+      <label class="mt-6 flex cursor-pointer items-start gap-3 text-[14px] leading-relaxed text-[#4A4A48]">
+        <input type="checkbox" name="consentement" {% if form.consentement.value %}checked{% endif %}
+               class="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-bordeaux">
+        <span>
+          J'accepte que ces renseignements servent à préparer une proposition, selon la
+          <a href="#" class="underline underline-offset-2">politique de confidentialité</a>. <span class="text-bordeaux">*</span>
+        </span>
+      </label>
+      {% for erreur in form.consentement.errors %}
+        <p class="ml-8 mt-1 text-[13px] font-medium text-red-700">{{ erreur }}</p>
+      {% endfor %}
+
+      <div class="mt-8 flex justify-end">
+        <button type="submit"
+                class="group inline-flex items-center gap-2 rounded-lg bg-bordeaux px-7 py-3.5 font-semibold text-white transition hover:bg-bordeaux-fonce">
+          Transmettre ma demande de soumission
+          <svg class="h-4 w-4 transition group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/>
+          </svg>
+        </button>
+      </div>
+    </form>
+
+    <aside class="lg:sticky lg:top-28 lg:self-start">
+      <p class="text-xs font-semibold uppercase tracking-[0.12em] text-gris">Comment ça se passe</p>
+      <ol class="mt-5 space-y-5 border-t border-encre/80 pt-6">
+        <li class="flex gap-4">
+          <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-bordeaux font-titre font-bold text-white">1</span>
+          <div><p class="font-semibold text-encre">Vous transmettez</p><p class="text-sm text-gris">Accusé de réception immédiat</p></div>
+        </li>
+        <li class="flex gap-4">
+          <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-ligne bg-white font-titre font-bold text-bordeaux">2</span>
+          <div><p class="font-semibold text-encre">Nous analysons</p><p class="text-sm text-gris">Votre besoin et votre contexte</p></div>
+        </li>
+        <li class="flex gap-4">
+          <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-ligne bg-white font-titre font-bold text-bordeaux">3</span>
+          <div><p class="font-semibold text-encre">Proposition</p><p class="text-sm text-gris">Envoyée par courriel</p></div>
+        </li>
+        <li class="flex gap-4">
+          <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-ligne bg-white font-titre font-bold text-bordeaux">4</span>
+          <div><p class="font-semibold text-encre">Suivi</p><p class="text-sm text-gris">Nous répondons à vos questions</p></div>
+        </li>
+      </ol>
+
+      <div class="mt-8 border-t border-ligne pt-6">
+        <p class="font-semibold text-encre">Documents confidentiels</p>
+        <p class="mt-1 text-sm leading-relaxed text-gris">
+          Ne joignez pas de dossiers d'employés. Un espace sécurisé vous sera proposé si nécessaire.
+        </p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var champ = document.getElementById("{{ form.fichier.id_for_label }}");
+    var texte = document.getElementById("nom-fichier");
+    if (!champ || !texte) return;
+    var initial = texte.textContent;
+    champ.addEventListener("change", function () {
+      texte.textContent = champ.files.length ? "✓ " + champ.files[0].name : initial;
+    });
+  })();
+</script>
+
+{% endblock %}

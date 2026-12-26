@@ -1,0 +1,236 @@
+{% extends "pages/base.html" %}
+
+{% block title %}Diagnostic RH en 5 questions | Partenaire RH et opérations{% endblock %}
+
+{% block content %}
+
+<style>
+  .rh-choix input:checked + span { border-color: #7A1F3D; background: #F3E6EA; color: #7A1F3D; font-weight: 600; }
+  .rh-choix input:checked + span .rh-rond { border-width: 5px; border-color: #7A1F3D; }
+  .rh-choix input:focus-visible + span { outline: 3px solid rgba(122, 31, 61, .25); outline-offset: 2px; }
+</style>
+
+<section class="relative overflow-hidden">
+  <div class="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-bordeaux/10 blur-3xl"></div>
+
+  <div class="relative mx-auto max-w-[720px] px-6 pb-24 pt-16">
+
+    <div class="flex items-center justify-between text-sm text-gris">
+      <span>Diagnostic interactif</span>
+      <span>Question <b id="compteur" class="text-encre">1</b> sur 5</span>
+    </div>
+    <div class="mt-3 flex gap-1.5" aria-hidden="true">
+      {% for i in etapes %}
+        <i data-barre class="block h-1.5 flex-1 rounded-full {% if forloop.first %}bg-bordeaux{% else %}bg-ligne{% endif %}"></i>
+      {% endfor %}
+    </div>
+
+    <form method="post" id="diagnostic" data-depart="{{ etape_depart }}" novalidate>
+      {% csrf_token %}
+
+      <p id="rappel-organisation" class="mt-10 text-sm text-gris" hidden>
+        Organisation : <b id="rappel-valeur" class="text-encre"></b>
+        <a href="#" id="modifier-organisation" class="ml-1 font-semibold text-bordeaux hover:underline">Modifier</a>
+      </p>
+
+      <fieldset data-etape class="mt-10">
+        <legend class="font-titre text-[36px] font-semibold leading-tight tracking-tight text-encre sm:text-[44px]">
+          Quel type d'organisation représentez-vous ?
+        </legend>
+        <div class="mt-8 grid gap-2.5">
+          {% for radio in form.type_organisation %}
+            <label class="rh-choix cursor-pointer">
+              {{ radio.tag }}
+              <span class="flex items-center gap-3.5 rounded-xl border border-[#D6CFC3] bg-white px-5 py-4 text-[16px] text-encre transition hover:border-bordeaux">
+                <span class="rh-rond h-[18px] w-[18px] shrink-0 rounded-full border-2 border-gray-300 bg-white"></span>
+                {{ radio.choice_label }}
+              </span>
+            </label>
+          {% endfor %}
+        </div>
+        {% for erreur in form.type_organisation.errors %}
+          <p class="erreur mt-3 text-[13px] font-medium text-red-700">{{ erreur }}</p>
+        {% endfor %}
+      </fieldset>
+
+      <fieldset data-etape class="mt-3">
+        <legend class="font-titre text-[36px] font-semibold leading-tight tracking-tight text-encre sm:text-[44px]">
+          Quel est votre principal besoin ?
+        </legend>
+        <div class="mt-8 grid gap-2.5">
+          {% for radio in form.besoin %}
+            <label class="rh-choix cursor-pointer">
+              {{ radio.tag }}
+              <span class="flex items-center gap-3.5 rounded-xl border border-[#D6CFC3] bg-white px-5 py-4 text-[16px] text-encre transition hover:border-bordeaux">
+                <span class="rh-rond h-[18px] w-[18px] shrink-0 rounded-full border-2 border-gray-300 bg-white"></span>
+                {{ radio.choice_label }}
+              </span>
+            </label>
+          {% endfor %}
+        </div>
+        {% for erreur in form.besoin.errors %}
+          <p class="erreur mt-3 text-[13px] font-medium text-red-700">{{ erreur }}</p>
+        {% endfor %}
+      </fieldset>
+
+      <fieldset data-etape class="mt-3">
+        <legend class="font-titre text-[36px] font-semibold leading-tight tracking-tight text-encre sm:text-[44px]">
+          Combien de personnes compte votre organisation ?
+        </legend>
+        <p class="mt-2 text-[#4A4A48]">Employés, et bénévoles réguliers pour un OBNL.</p>
+        <div class="mt-8 grid gap-2.5">
+          {% for radio in form.taille %}
+            <label class="rh-choix cursor-pointer">
+              {{ radio.tag }}
+              <span class="flex items-center gap-3.5 rounded-xl border border-[#D6CFC3] bg-white px-5 py-4 text-[16px] text-encre transition hover:border-bordeaux">
+                <span class="rh-rond h-[18px] w-[18px] shrink-0 rounded-full border-2 border-gray-300 bg-white"></span>
+                {{ radio.choice_label }}
+              </span>
+            </label>
+          {% endfor %}
+        </div>
+        {% for erreur in form.taille.errors %}
+          <p class="erreur mt-3 text-[13px] font-medium text-red-700">{{ erreur }}</p>
+        {% endfor %}
+      </fieldset>
+
+      <fieldset data-etape class="mt-3">
+        <legend class="font-titre text-[36px] font-semibold leading-tight tracking-tight text-encre sm:text-[44px]">
+          Quel type d'intervention recherchez-vous ?
+        </legend>
+        <div class="mt-8 grid gap-2.5">
+          {% for radio in form.intervention %}
+            <label class="rh-choix cursor-pointer">
+              {{ radio.tag }}
+              <span class="flex items-center gap-3.5 rounded-xl border border-[#D6CFC3] bg-white px-5 py-4 text-[16px] text-encre transition hover:border-bordeaux">
+                <span class="rh-rond h-[18px] w-[18px] shrink-0 rounded-full border-2 border-gray-300 bg-white"></span>
+                {{ radio.choice_label }}
+              </span>
+            </label>
+          {% endfor %}
+        </div>
+        {% for erreur in form.intervention.errors %}
+          <p class="erreur mt-3 text-[13px] font-medium text-red-700">{{ erreur }}</p>
+        {% endfor %}
+      </fieldset>
+
+      <fieldset data-etape class="mt-3">
+        <legend class="font-titre text-[36px] font-semibold leading-tight tracking-tight text-encre sm:text-[44px]">
+          Quand souhaitez-vous commencer ?
+        </legend>
+        <div class="mt-8 grid gap-2.5">
+          {% for radio in form.echeance %}
+            <label class="rh-choix cursor-pointer">
+              {{ radio.tag }}
+              <span class="flex items-center gap-3.5 rounded-xl border border-[#D6CFC3] bg-white px-5 py-4 text-[16px] text-encre transition hover:border-bordeaux">
+                <span class="rh-rond h-[18px] w-[18px] shrink-0 rounded-full border-2 border-gray-300 bg-white"></span>
+                {{ radio.choice_label }}
+              </span>
+            </label>
+          {% endfor %}
+        </div>
+        {% for erreur in form.echeance.errors %}
+          <p class="erreur mt-3 text-[13px] font-medium text-red-700">{{ erreur }}</p>
+        {% endfor %}
+      </fieldset>
+
+      <p id="alerte" class="mt-4 text-[13.5px] font-medium text-red-700" hidden>Choisissez une réponse pour continuer.</p>
+
+      <div class="mt-10 flex items-center justify-between">
+        <button type="button" id="precedent" class="inline-flex items-center gap-2 font-semibold text-gris transition hover:text-bordeaux">
+          ← Précédent
+        </button>
+        <button type="submit" id="suivant"
+                class="group inline-flex items-center gap-2 rounded-lg bg-bordeaux px-7 py-3.5 font-semibold text-white transition hover:bg-bordeaux-fonce">
+          <span id="texte-suivant">Voir ma recommandation</span>
+          <svg class="h-4 w-4 transition group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/>
+          </svg>
+        </button>
+      </div>
+    </form>
+
+    <p class="mt-10 flex items-center justify-center gap-2 text-center text-xs text-gris">
+      <svg class="h-5 w-5 shrink-0 text-bordeaux" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/>
+      </svg>
+      Vos réponses servent uniquement à vous orienter.
+    </p>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var form = document.getElementById("diagnostic");
+    var etapes = Array.prototype.slice.call(form.querySelectorAll("[data-etape]"));
+    var barres = Array.prototype.slice.call(document.querySelectorAll("[data-barre]"));
+    var compteur = document.getElementById("compteur");
+    var precedent = document.getElementById("precedent");
+    var suivant = document.getElementById("suivant");
+    var texteSuivant = document.getElementById("texte-suivant");
+    var rappel = document.getElementById("rappel-organisation");
+    var rappelValeur = document.getElementById("rappel-valeur");
+    var alerte = document.getElementById("alerte");
+
+    var courant = parseInt(form.dataset.depart || "0", 10);
+    var premiereErreur = etapes.findIndex(function (e) { return e.querySelector(".erreur"); });
+    if (premiereErreur >= 0) courant = premiereErreur;
+
+    function reponse(index) {
+      return etapes[index].querySelector("input:checked");
+    }
+
+    function afficher() {
+      etapes.forEach(function (etape, index) {
+        etape.hidden = index !== courant;
+      });
+      barres.forEach(function (barre, index) {
+        barre.classList.toggle("bg-bordeaux", index <= courant);
+        barre.classList.toggle("bg-ligne", index > courant);
+      });
+      compteur.textContent = courant + 1;
+      precedent.style.visibility = courant === 0 ? "hidden" : "visible";
+      texteSuivant.textContent = courant === etapes.length - 1 ? "Voir ma recommandation" : "Suivant";
+
+      var organisation = reponse(0);
+      rappel.hidden = courant === 0 || !organisation;
+      if (organisation) rappelValeur.textContent = organisation.closest("label").innerText.trim();
+      alerte.hidden = true;
+    }
+
+    suivant.addEventListener("click", function (evenement) {
+      if (!reponse(courant)) {
+        evenement.preventDefault();
+        alerte.hidden = false;
+        return;
+      }
+      if (courant < etapes.length - 1) {
+        evenement.preventDefault();
+        courant += 1;
+        afficher();
+        window.scrollTo({ top: form.getBoundingClientRect().top + window.scrollY - 160, behavior: "smooth" });
+      }
+    });
+
+    precedent.addEventListener("click", function () {
+      if (courant > 0) {
+        courant -= 1;
+        afficher();
+      }
+    });
+
+    document.getElementById("modifier-organisation").addEventListener("click", function (evenement) {
+      evenement.preventDefault();
+      courant = 0;
+      afficher();
+    });
+
+    form.addEventListener("change", function () {
+      alerte.hidden = true;
+    });
+
+    afficher();
+  })();
+</script>
+
+{% endblock %}

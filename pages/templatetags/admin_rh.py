@@ -4,7 +4,7 @@ from django import template
 from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
 
-from pages.models import DemandeContact, RendezVous, Ressource, Service
+from pages.models import DemandeContact, DemandeSoumission, Diagnostic, RendezVous, Ressource, Service
 
 register = template.Library()
 
@@ -12,12 +12,17 @@ MENU = [
     ("Principal", [
         ("Tableau de bord", "admin:index", None),
         ("Demandes", "admin:pages_demandecontact_changelist", "pages.view_demandecontact"),
+        ("Soumissions", "admin:pages_demandesoumission_changelist", "pages.view_demandesoumission"),
         ("Rendez-vous", "admin:pages_rendezvous_changelist", "pages.view_rendezvous"),
+        ("Diagnostics", "admin:pages_diagnostic_changelist", "pages.view_diagnostic"),
         ("Services", "admin:pages_service_changelist", "pages.view_service"),
         ("Forfaits", "admin:pages_forfait_changelist", "pages.view_forfait"),
         ("Problématiques", "admin:pages_problematique_changelist", "pages.view_problematique"),
         ("Ressources", "admin:pages_ressource_changelist", "pages.view_ressource"),
+        ("Pages", "admin:pages_page_changelist", "pages.view_page"),
+        ("Statistiques", "admin_statistiques", None),
         ("Utilisateurs", "admin:auth_user_changelist", "auth.view_user"),
+        ("Paramètres", "admin:pages_parametres_changelist", "pages.view_parametres"),
     ]),
     ("Configuration", [
         ("Disponibilités", "admin:pages_disponibilite_changelist", "pages.view_disponibilite"),
@@ -74,10 +79,9 @@ def tableau_de_bord():
         {"titre": "Consultations réservées",
          "valeur": RendezVous.objects.filter(cree_le__gte=il_y_a_30j).exclude(statut=RendezVous.Statut.ANNULE).count(),
          "detail": f"{rdv_semaine} cette semaine"},
-        {"titre": "Ressources publiées", "valeur": ressources.count(),
-         "detail": f"▲ {ressources.filter(date_publication__gte=debut_mois).count()} ce mois-ci"},
-        {"titre": "Services actifs", "valeur": Service.objects.filter(actif=True).count(),
-         "detail": "dans le catalogue"},
+                {"titre": "Demandes de soumission",
+         "valeur": DemandeSoumission.objects.filter(cree_le__gte=il_y_a_30j).count(),
+         "detail": f"{DemandeSoumission.objects.filter(statut=DemandeSoumission.Statut.NOUVELLE).count()} à traiter"},
     ]
 
     semaines = []

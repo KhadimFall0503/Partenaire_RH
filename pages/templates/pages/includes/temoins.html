@@ -1,0 +1,98 @@
+{# Fenêtre de consentement aux témoins (Loi 25) — incluse dans base.html #}
+
+<div id="temoins" class="fixed inset-0 z-[60] hidden items-center justify-center bg-encre/40 p-4 backdrop-blur-[2px]"
+     role="dialog" aria-modal="true" aria-labelledby="temoins-titre" aria-describedby="temoins-texte">
+  <div class="w-full max-w-[360px] rounded-2xl bg-white p-6 text-center shadow-[0_24px_60px_rgba(43,26,32,.25)]">
+    <span class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-bordeaux-pale text-2xl" aria-hidden="true">🍪</span>
+
+    <h2 id="temoins-titre" class="mt-4 font-titre text-2xl font-semibold text-encre">Témoins</h2>
+    <p id="temoins-texte" class="mt-2 text-[14.5px] leading-relaxed text-[#4A4A48]">
+      Acceptez-vous les témoins de mesure d'audience ? Les témoins essentiels restent toujours actifs.
+    </p>
+
+    <div class="mt-6 grid grid-cols-2 gap-2.5">
+      <button type="button" data-temoins="refuser"
+              class="rounded-lg border-[1.5px] border-bordeaux py-3 text-sm font-semibold text-bordeaux transition hover:bg-bordeaux-pale">
+        Refuser
+      </button>
+      <button type="button" data-temoins="accepter"
+              class="rounded-lg border-[1.5px] border-bordeaux bg-bordeaux py-3 text-sm font-semibold text-white transition hover:bg-bordeaux-fonce">
+        Accepter
+      </button>
+    </div>
+
+    <a href="{% url 'page' 'gestion-des-temoins' %}" class="mt-4 inline-block text-xs text-gris underline underline-offset-2 hover:text-bordeaux">
+      En savoir plus
+    </a>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var NOM = "consentement_temoins";
+    var VERSION = 1;
+    var DUREE_SECONDES = 60 * 60 * 24 * 180;
+    var fenetre = document.getElementById("temoins");
+
+    function lire() {
+      var trouve = document.cookie.match(new RegExp("(?:^|; )" + NOM + "=([^;]*)"));
+      if (!trouve) return null;
+      try {
+        var valeur = JSON.parse(decodeURIComponent(trouve[1]));
+        return valeur.v === VERSION ? valeur : null;
+      } catch (erreur) {
+        return null;
+      }
+    }
+
+    function activerScripts(consentement) {
+      window.consentementTemoins = consentement;
+      if (!consentement.analytique) return;
+      document.querySelectorAll('script[type="text/plain"][data-categorie="analytique"]').forEach(function (bloque) {
+        if (bloque.dataset.charge) return;
+        var script = document.createElement("script");
+        if (bloque.getAttribute("src")) script.src = bloque.getAttribute("src");
+        else script.textContent = bloque.textContent;
+        bloque.dataset.charge = "1";
+        document.head.appendChild(script);
+      });
+    }
+
+    function ouvrir() {
+      fenetre.classList.remove("hidden");
+      fenetre.classList.add("flex");
+      document.documentElement.style.overflow = "hidden";
+      fenetre.querySelector('[data-temoins="accepter"]').focus();
+    }
+
+    function fermer() {
+      fenetre.classList.add("hidden");
+      fenetre.classList.remove("flex");
+      document.documentElement.style.overflow = "";
+    }
+
+    function enregistrer(accepte) {
+      var consentement = { v: VERSION, date: new Date().toISOString(), analytique: accepte };
+      var securise = location.protocol === "https:" ? "; Secure" : "";
+      document.cookie = NOM + "=" + encodeURIComponent(JSON.stringify(consentement)) +
+        "; Max-Age=" + DUREE_SECONDES + "; Path=/; SameSite=Lax" + securise;
+      fermer();
+      activerScripts(consentement);
+    }
+
+    document.addEventListener("click", function (evenement) {
+      if (evenement.target.closest("[data-ouvrir-temoins]")) {
+        evenement.preventDefault();
+        ouvrir();
+        return;
+      }
+      var bouton = evenement.target.closest("[data-temoins]");
+      if (!bouton) return;
+      enregistrer(bouton.dataset.temoins === "accepter");
+    });
+
+    var existant = lire();
+    if (existant) activerScripts(existant);
+    else ouvrir();
+  })();
+</script>

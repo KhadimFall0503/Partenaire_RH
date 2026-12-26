@@ -1,11 +1,11 @@
+
 <footer class="relative overflow-hidden bg-[#2B1A20] text-sm text-[#D9CFC6]">
-  <!-- Halo et ligne dégradée -->
-  <div class="pointer-events-none absolute -top-40 left-1/2 h-80 w-[900px] -translate-x-1/2 rounded-full bg-bordeaux/30 blur-3xl"></div>
-  <div class="h-px w-full bg-gradient-to-r from-transparent via-bordeaux to-transparent"></div>
+  <div class="pointer-events-none absolute -top-40 left-1/2 h-80 w-[900px] -translate-x-1/2 rounded-full bg-bordeaux/30 blur-3xl" aria-hidden="true"></div>
+  <div class="h-px w-full bg-gradient-to-r from-transparent via-bordeaux to-transparent" aria-hidden="true"></div>
 
   <div class="relative mx-auto max-w-[1440px] px-6 lg:px-10 xl:px-24">
 
-    <!-- Appel à l'action -->
+    {# --- Bandeau d'appel à l'action ------------------------------------- #}
     <div class="flex flex-wrap items-end justify-between gap-8 border-b border-white/10 py-16">
       <div>
         <p class="text-xs font-semibold uppercase tracking-[0.14em] text-[#F2C9D5]">Parlons de votre organisation</p>
@@ -14,81 +14,130 @@
         </h2>
       </div>
       <div class="flex flex-wrap gap-3">
-        <a href="#" class="group inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3.5 font-semibold text-bordeaux transition hover:bg-bordeaux-pale">
+        <a href="{% url 'consultation' %}"
+           class="group inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3.5 font-semibold text-bordeaux transition hover:bg-bordeaux-pale">
           Réserver une consultation gratuite
-          <svg class="h-4 w-4 transition group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <svg class="h-4 w-4 transition group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/>
+          </svg>
         </a>
-        <a href="#" class="rounded-lg border border-white/25 px-6 py-3.5 font-semibold text-white transition hover:bg-white/10">Demander une soumission</a>
+        <a href="{% url 'soumission' %}"
+           class="rounded-lg border border-white/25 px-6 py-3.5 font-semibold text-white transition hover:bg-white/10">
+          Demander une soumission
+        </a>
       </div>
     </div>
 
-    <!-- Colonnes -->
+    {# --- Colonnes : marque, navigation, contact, infolettre --------------- #}
     <div class="grid gap-12 py-14 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.5fr]">
 
-      <!-- Marque -->
+      {# Marque et coordonnées #}
       <div>
         <a href="{% url 'accueil' %}" class="flex items-center gap-3">
           <span class="grid h-12 w-12 place-items-center rounded-xl bg-bordeaux font-titre text-lg font-bold text-white shadow-[0_8px_20px_rgba(0,0,0,.25)]">RH</span>
           <span class="leading-none">
-            <span class="block font-titre text-xl font-bold text-white">Partenaire RH et opérations</span>
+            <span class="block font-titre text-xl font-bold text-white">{{ parametres.nom_entreprise }}</span>
             <span class="mt-1.5 block text-[11px] uppercase tracking-[0.1em] text-[#a99d94]">PME · OBNL · Québec</span>
           </span>
         </a>
         <p class="mt-5 max-w-[340px] leading-relaxed text-[#bfb3aa]">
           Votre département RH et administratif externalisé : nous structurons vos pratiques et allégeons votre gestion du personnel.
         </p>
+
+        {% if parametres.courriel_public or parametres.telephone %}
+          <ul class="mt-5 space-y-1.5">
+            {% if parametres.courriel_public %}
+              <li><a href="mailto:{{ parametres.courriel_public }}" class="transition hover:text-white">{{ parametres.courriel_public }}</a></li>
+            {% endif %}
+            {% if parametres.telephone %}
+              <li><a href="tel:{{ parametres.telephone|cut:' ' }}" class="transition hover:text-white">{{ parametres.telephone }}</a></li>
+            {% endif %}
+          </ul>
+        {% endif %}
+
+        {% if parametres.linkedin or parametres.facebook %}
+          <div class="mt-5 flex gap-2">
+            {% if parametres.linkedin %}
+              <a href="{{ parametres.linkedin }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"
+                 class="grid h-9 w-9 place-items-center rounded-full border border-white/15 transition hover:border-white/40 hover:text-white">
+                <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.7-2 4 0 4.7 2.6 4.7 6V21h-4v-5.4c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9V21H9z"/></svg>
+              </a>
+            {% endif %}
+            {% if parametres.facebook %}
+              <a href="{{ parametres.facebook }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook"
+                 class="grid h-9 w-9 place-items-center rounded-full border border-white/15 transition hover:border-white/40 hover:text-white">
+                <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-7.5H16l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21z"/></svg>
+              </a>
+            {% endif %}
+          </div>
+        {% endif %}
       </div>
 
-      <!-- Le site -->
-      <div>
-        <h4 class="mb-5 text-xs font-semibold uppercase tracking-[0.14em] text-white">Le site</h4>
+      {# Navigation du site #}
+      <nav aria-labelledby="pied-site">
+        <h2 id="pied-site" class="mb-5 text-xs font-semibold uppercase tracking-[0.14em] text-white">Le site</h2>
         <ul class="space-y-3">
           <li><a href="{% url 'services' %}" class="relative transition hover:text-white after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all after:duration-300 hover:after:w-full">Services</a></li>
           <li><a href="{% url 'forfaits' %}" class="relative transition hover:text-white after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all after:duration-300 hover:after:w-full">Forfaits</a></li>
           <li><a href="{% url 'missions' %}" class="relative transition hover:text-white after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all after:duration-300 hover:after:w-full">Missions PME et OBNL</a></li>
-          <li><a href="#" class="relative transition hover:text-white after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all after:duration-300 hover:after:w-full">Ressources</a></li>
+          <li><a href="{% url 'ressources' %}" class="relative transition hover:text-white after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all after:duration-300 hover:after:w-full">Ressources</a></li>
         </ul>
-      </div>
+      </nav>
 
-      <!-- Nous joindre -->
-      <div>
-        <h4 class="mb-5 text-xs font-semibold uppercase tracking-[0.14em] text-white">Nous joindre</h4>
+      {# Prise de contact #}
+      <nav aria-labelledby="pied-joindre">
+        <h2 id="pied-joindre" class="mb-5 text-xs font-semibold uppercase tracking-[0.14em] text-white">Nous joindre</h2>
         <ul class="space-y-3">
-          <li><a href="#" class="relative transition hover:text-white after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all after:duration-300 hover:after:w-full">Contact</a></li>
-          <li><a href="#" class="relative transition hover:text-white after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all after:duration-300 hover:after:w-full">Demander une soumission</a></li>
-          <li><a href="#" class="relative transition hover:text-white after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all after:duration-300 hover:after:w-full">Consultation gratuite</a></li>
-          <li><a href="#" class="relative transition hover:text-white after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all after:duration-300 hover:after:w-full">Diagnostic en 5 questions</a></li>
+          <li><a href="{% url 'contact' %}" class="relative transition hover:text-white after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all after:duration-300 hover:after:w-full">Contact</a></li>
+          <li><a href="{% url 'soumission' %}" class="relative transition hover:text-white after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all after:duration-300 hover:after:w-full">Demander une soumission</a></li>
+          <li><a href="{% url 'consultation' %}" class="relative transition hover:text-white after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all after:duration-300 hover:after:w-full">Consultation gratuite</a></li>
+          <li><a href="{% url 'diagnostic' %}" class="relative transition hover:text-white after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all after:duration-300 hover:after:w-full">Diagnostic en 5 questions</a></li>
         </ul>
-      </div>
+      </nav>
 
-      <!-- Infolettre -->
+      {# Infolettre — formulaire à brancher sur un service d'envoi (phase suivante) #}
       <div>
-        <h4 class="mb-5 text-xs font-semibold uppercase tracking-[0.14em] text-white">Infolettre</h4>
+        <h2 class="mb-5 text-xs font-semibold uppercase tracking-[0.14em] text-white">Infolettre</h2>
         <p class="mb-4 leading-relaxed text-[#bfb3aa]">Conseils RH et administratifs pour les PME et les OBNL, une fois par mois.</p>
-        <form class="flex items-center rounded-xl border border-white/15 bg-white/5 p-1.5 transition focus-within:border-white/40">
-          <svg class="ml-2.5 h-4 w-4 shrink-0 text-[#a99d94]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg>
-          <input type="email" placeholder="Votre courriel" class="h-10 min-w-0 flex-1 bg-transparent px-2.5 text-white outline-none placeholder:text-[#8f847c]">
-          <button type="button" class="rounded-lg bg-bordeaux px-4 py-2.5 font-semibold text-white transition hover:bg-bordeaux-fonce">S'inscrire</button>
+        <form class="flex items-center rounded-xl border border-white/15 bg-white/5 p-1.5 transition focus-within:border-white/40" onsubmit="return false;">
+          <svg class="ml-2.5 h-4 w-4 shrink-0 text-[#a99d94]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16v12H4zM4 7l8 6 8-6"/>
+          </svg>
+          <label for="infolettre-courriel" class="sr-only">Votre courriel</label>
+          <input id="infolettre-courriel" type="email" name="courriel" autocomplete="email" placeholder="Votre courriel"
+                 class="h-10 min-w-0 flex-1 bg-transparent px-2.5 text-white outline-none placeholder:text-[#8f847c]">
+          <button type="submit" class="rounded-lg bg-bordeaux px-4 py-2.5 font-semibold text-white transition hover:bg-bordeaux-fonce">S'inscrire</button>
         </form>
         <p class="mt-3 text-xs leading-relaxed text-[#8f847c]">
-          En vous inscrivant, vous acceptez notre politique de confidentialité. Désabonnement en un clic.
+          En vous inscrivant, vous acceptez notre
+          <a href="{% url 'page' 'politique-de-confidentialite' %}" class="underline underline-offset-2 transition hover:text-white">politique de confidentialité</a>.
+          Désabonnement en un clic.
         </p>
       </div>
     </div>
 
-    <!-- Bas de page -->
+    {# --- Bas de page : mentions légales (Loi 25) et retour en haut ------- #}
     <div class="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 py-6 text-xs text-[#8f847c]">
-      <span>© {% now "Y" %} Partenaire RH et opérations. Tous droits réservés.</span>
+      <span>© {% now "Y" %} {{ parametres.nom_entreprise }}. Tous droits réservés.</span>
       <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
-        <a href="#" class="transition hover:text-white">Politique de confidentialité</a>
-        <a href="#" class="transition hover:text-white">Gestion des témoins</a>
-        <a href="#" class="transition hover:text-white">Responsable de la protection des renseignements personnels</a>
-        <a href="#" class="group inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 transition hover:border-white/40 hover:text-white" aria-label="Retour en haut de la page"
-           onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;">
+        <a href="{% url 'page' 'politique-de-confidentialite' %}" class="transition hover:text-white">Politique de confidentialité</a>
+        {# data-ouvrir-temoins : ouvre la fenêtre des choix (includes/temoins.html) #}
+        <a href="{% url 'page' 'gestion-des-temoins' %}" data-ouvrir-temoins class="transition hover:text-white">Gestion des témoins</a>
+        <a href="{% url 'page' 'responsable-protection-renseignements' %}" class="transition hover:text-white">Responsable de la protection des renseignements personnels</a>
+        <button type="button" id="haut-de-page"
+                class="group inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 transition hover:border-white/40 hover:text-white">
           Haut de page
-          <svg class="h-3 w-3 transition group-hover:-translate-y-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5M6 11l6-6 6 6"/></svg>
-        </a>
+          <svg class="h-3 w-3 transition group-hover:-translate-y-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5M6 11l6-6 6 6"/>
+          </svg>
+        </button>
       </div>
     </div>
   </div>
 </footer>
+
+<script>
+  document.getElementById("haut-de-page").addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+</script>

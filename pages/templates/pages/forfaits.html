@@ -2,7 +2,6 @@
 
 {% block content %}
 
-<!-- ============ HERO ============ -->
 <section class="relative overflow-hidden">
   <div class="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-bordeaux/10 blur-3xl"></div>
   <div class="pointer-events-none absolute -right-32 top-24 h-72 w-72 rounded-full bg-[#E9C9D4]/40 blur-3xl"></div>
@@ -32,7 +31,6 @@
   </div>
 </section>
 
-<!-- ============ CARTES ============ -->
 <section id="formules" class="mx-auto max-w-[1440px] scroll-mt-28 px-6 lg:px-24">
   {% if forfaits %}
     <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -53,7 +51,7 @@
             {% endif %}
           </div>
 
-          <a href="#" class="mt-7 flex items-center justify-center gap-2 rounded-lg bg-bordeaux px-6 py-3.5 font-semibold text-white transition hover:bg-bordeaux-fonce">
+          <a href="{% url 'soumission' %}" class="mt-7 flex items-center justify-center gap-2 rounded-lg bg-bordeaux px-6 py-3.5 font-semibold text-white transition hover:bg-bordeaux-fonce">
             Demander une soumission
             <svg class="h-4 w-4 transition group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
@@ -112,7 +110,6 @@
   </div>
 </section>
 
-<!-- ============ COMPARATIF ============ -->
 {% if forfaits|length > 1 %}
 <section class="mx-auto max-w-[1440px] px-6 pt-24 lg:px-24">
   <div class="text-center">

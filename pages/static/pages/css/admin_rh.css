@@ -277,3 +277,17 @@ ul.messagelist li { border-radius: 12px; margin-bottom: 8px; }
 .rh-rdv-date strong { font-family: "Crimson Text", serif; font-size: 24px; font-weight: 600; color: var(--primary); }
 .rh-rdv-date small { margin-top: 6px; font-size: 10.5px; letter-spacing: .08em; color: var(--body-quiet-color); }
 .rh-rdv-nom { display: block; font-size: 15px; margin-bottom: 3px; }
+.rh-badge--non_lu { background: #EEEBE6; color: #4A4A48; }
+.rh-badge--lu { background: #E3F1E8; color: #2E7D4F; }
+.rh-badge--analyse { background: #FDF3DC; color: #8A5A00; }
+.rh-badge--proposition { background: #EEEBE6; color: #4A4A48; }
+.rh-badge--acceptee { background: #E3F1E8; color: #2E7D4F; }
+.rh-badge--refusee { background: #EEEBE6; color: #6B6966; }
+.rh-grille--egale { grid-template-columns: 1fr 1fr; }
+.rh-table--stats { margin-top: 28px; }
+.rh-hbarre { margin-bottom: 16px; }
+.rh-hbarre-texte { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; margin-bottom: 6px; }
+.rh-hbarre-texte strong { color: var(--body-loud-color); }
+.rh-hbarre-fond { height: 8px; border-radius: 999px; background: #F3E6EA; overflow: hidden; }
+.rh-hbarre-fond span { display: block; height: 100%; border-radius: 999px; background: var(--primary); }
+@media (max-width: 1100px) { .rh-grille--egale { grid-template-columns: 1fr; } }

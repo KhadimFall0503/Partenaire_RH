@@ -1,0 +1,104 @@
+{% extends "admin/base_site.html" %}
+
+{% block coltype %}colM{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+<div class="rh-dash">
+
+  <div class="rh-dash-entete">
+    <div>
+      <h1>Statistiques</h1>
+      <p>Activité du site sur les 6 derniers mois</p>
+    </div>
+  </div>
+
+  <div class="rh-stats">
+    {% for s in indicateurs %}
+      <div class="rh-stat">
+        <p class="rh-stat-titre">{{ s.titre }}</p>
+        <p class="rh-stat-valeur">{{ s.valeur }}</p>
+        <p class="rh-stat-detail">{{ s.detail }}</p>
+      </div>
+    {% endfor %}
+  </div>
+
+  <section class="rh-panneau rh-panneau--graphique">
+    <div class="rh-panneau-entete"><h2>Activité par mois</h2></div>
+    <div class="rh-barres">
+      {% for m in activite %}
+        <div class="rh-barre-col" title="{{ m.total }} au total">
+          <span class="rh-barre-nb">{{ m.total }}</span>
+          <span class="rh-barre{% if forloop.last %} rh-barre--actuelle{% endif %}" style="height: {{ m.hauteur }}%"></span>
+          <span class="rh-barre-label">{{ m.libelle }}</span>
+        </div>
+      {% endfor %}
+    </div>
+    <table class="rh-table rh-table--stats">
+      <thead>
+        <tr><th>Mois</th><th>Contact</th><th>Soumissions</th><th>Rendez-vous</th><th>Diagnostics</th><th>Total</th></tr>
+      </thead>
+      <tbody>
+        {% for m in activite %}
+          <tr>
+            <td><strong>{{ m.libelle }}</strong></td>
+            <td>{{ m.contact }}</td>
+            <td>{{ m.soumission }}</td>
+            <td>{{ m.rendezvous }}</td>
+            <td>{{ m.diagnostic }}</td>
+            <td><strong>{{ m.total }}</strong></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <div class="rh-grille rh-grille--egale">
+    <section class="rh-panneau">
+      <div class="rh-panneau-entete"><h2>Besoins exprimés</h2></div>
+      {% for b in besoins %}
+        <div class="rh-hbarre">
+          <div class="rh-hbarre-texte"><span>{{ b.libelle }}</span><strong>{{ b.nb }}</strong></div>
+          <div class="rh-hbarre-fond"><span style="width: {{ b.pourcentage }}%"></span></div>
+        </div>
+      {% empty %}
+        <p class="rh-quiet">Aucun diagnostic pour l'instant.</p>
+      {% endfor %}
+    </section>
+
+    <section class="rh-panneau">
+      <div class="rh-panneau-entete"><h2>Services les plus demandés</h2></div>
+      {% for s in services %}
+        <div class="rh-hbarre">
+          <div class="rh-hbarre-texte"><span>{{ s.libelle }}</span><strong>{{ s.nb }}</strong></div>
+          <div class="rh-hbarre-fond"><span style="width: {{ s.pourcentage }}%"></span></div>
+        </div>
+      {% empty %}
+        <p class="rh-quiet">Aucune soumission pour l'instant.</p>
+      {% endfor %}
+    </section>
+
+    <section class="rh-panneau">
+      <div class="rh-panneau-entete"><h2>Soumissions par statut</h2></div>
+      {% for s in statuts %}
+        <div class="rh-hbarre">
+          <div class="rh-hbarre-texte"><span>{{ s.libelle }}</span><strong>{{ s.nb }}</strong></div>
+          <div class="rh-hbarre-fond"><span style="width: {{ s.pourcentage }}%"></span></div>
+        </div>
+      {% empty %}
+        <p class="rh-quiet">Aucune soumission pour l'instant.</p>
+      {% endfor %}
+    </section>
+
+    <section class="rh-panneau">
+      <div class="rh-panneau-entete"><h2>Clientèle</h2></div>
+      {% for c in clienteles %}
+        <div class="rh-hbarre">
+          <div class="rh-hbarre-texte"><span>{{ c.libelle }}</span><strong>{{ c.pourcentage }} %</strong></div>
+          <div class="rh-hbarre-fond"><span style="width: {{ c.pourcentage }}%"></span></div>
+        </div>
+      {% endfor %}
+    </section>
+  </div>
+</div>
+{% endblock %}

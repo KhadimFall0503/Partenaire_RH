@@ -1,5 +1,8 @@
 import csv
 from django.core.exceptions import PermissionDenied
+from django.http import FileResponse, Http404
+from django.shortcuts import get_object_or_404,redirect
+from django.urls import reverse
 from django.urls import path
 from django.contrib import admin
 from django.http import HttpResponse
@@ -7,7 +10,9 @@ from django.utils.html import format_html
 
 from .models import (
     CategorieRessource, CategorieService, DemandeContact, Forfait,
-    Problematique, Ressource, Service, TypeForfait,Disponibilite, JourFerme, RendezVous
+    Problematique, Ressource, Service, TypeForfait,Disponibilite, JourFerme, RendezVous,Diagnostic,DemandeSoumission,HistoriqueSoumission,
+    Parametres,Page
+    
 )
 
 # Titres de l'administration
@@ -212,3 +217,189 @@ class RendezVousAdmin(admin.ModelAdmin):
     @admin.action(description="Marquer comme annulé")
     def marquer_annule(self, request, queryset):
         queryset.update(statut=RendezVous.Statut.ANNULE)
+        
+@admin.register(Diagnostic)
+class DiagnosticAdmin(admin.ModelAdmin):
+    list_display = ("cree_le", "type_organisation", "besoin", "taille", "intervention", "echeance", "statut_badge")
+    list_filter = ("statut", "type_organisation", "besoin", "intervention", "echeance", "cree_le")
+    date_hierarchy = "cree_le"
+    readonly_fields = (
+        "type_organisation", "besoin", "taille", "intervention", "echeance",
+        "services", "type_forfait", "cree_le",
+    )
+    fields = (
+        "statut", "type_organisation", "taille", "besoin", "intervention", "echeance",
+        "services", "type_forfait", "cree_le",
+    )
+    actions = ["marquer_lu"]
+
+    def has_add_permission(self, request):
+        return False
+
+    @admin.display(description="Statut", ordering="statut")
+    def statut_badge(self, obj):
+        return format_html(
+            '<span class="rh-badge rh-badge--{}">{}</span>', obj.statut, obj.get_statut_display()
+        )
+
+    @admin.action(description="Marquer comme lu")
+    def marquer_lu(self, request, queryset):
+        queryset.update(statut=Diagnostic.Statut.LU)
+        
+        
+class HistoriqueSoumissionInline(admin.TabularInline):
+    model = HistoriqueSoumission
+    extra = 0
+    can_delete = False
+    fields = ("statut", "par", "le")
+    readonly_fields = ("statut", "par", "le")
+    verbose_name_plural = "Historique"
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(DemandeSoumission)
+class DemandeSoumissionAdmin(admin.ModelAdmin):
+    change_list_template = "admin/rh_change_list_onglets.html"
+    list_display = ("numero", "organisation", "type_organisation", "service", "statut_badge", "cree_le")
+    list_display_links = ("numero", "organisation")
+    list_filter = ("type_organisation", "intervention", "budget", "cree_le")
+    search_fields = ("nom", "organisation", "courriel", "description")
+    list_select_related = ("service",)
+    inlines = [HistoriqueSoumissionInline]
+    actions = ["exporter_csv", "passer_en_analyse", "marquer_proposition_envoyee"]
+    readonly_fields = ("cree_le", "consentement_le", "piece_jointe")
+    fieldsets = (
+        ("Demandeur", {"fields": ("nom", "organisation", "courriel", "telephone", "type_organisation", "nb_personnes")}),
+        ("Mandat", {"fields": ("service", "intervention", "echeancier", "budget", "description", "piece_jointe")}),
+        ("Suivi", {"fields": ("statut", "note_interne", "cree_le", "consentement_le")}),
+    )
+
+    def has_add_permission(self, request):
+        return False
+
+    @admin.display(description="Statut", ordering="statut")
+    def statut_badge(self, obj):
+        return format_html('<span class="rh-badge rh-badge--{}">{}</span>', obj.statut, obj.get_statut_display())
+
+    @admin.display(description="Pièce jointe")
+    def piece_jointe(self, obj):
+        if not obj.fichier:
+            return "Aucune"
+        url = reverse("admin:pages_demandesoumission_fichier", args=[obj.pk])
+        return format_html('<a href="{}">{}</a>', url, obj.nom_fichier or "Télécharger")
+
+    def get_urls(self):
+        urls = [
+            path("<int:pk>/fichier/", self.admin_site.admin_view(self.telecharger_fichier),
+                 name="pages_demandesoumission_fichier"),
+            path("export/", self.admin_site.admin_view(self.exporter_tout),
+                 name="pages_demandesoumission_export"),
+        ]
+        return urls + super().get_urls()
+
+    def telecharger_fichier(self, request, pk):
+        demande = get_object_or_404(DemandeSoumission, pk=pk)
+        if not self.has_view_permission(request, demande) or not demande.fichier:
+            raise Http404
+        nom = demande.nom_fichier or demande.fichier.name.rsplit("/", 1)[-1]
+        return FileResponse(demande.fichier.open("rb"), as_attachment=True, filename=nom)
+
+    def changelist_view(self, request, extra_context=None):
+        statut_actif = request.GET.get("statut__exact", "")
+        onglets = [{"libelle": "Toutes", "nb": DemandeSoumission.objects.count(),
+                    "url": "?", "actif": not statut_actif}]
+        for valeur, libelle in DemandeSoumission.Statut.choices:
+            onglets.append({
+                "libelle": libelle,
+                "nb": DemandeSoumission.objects.filter(statut=valeur).count(),
+                "url": f"?statut__exact={valeur}",
+                "actif": statut_actif == valeur,
+            })
+        extra_context = {
+            **(extra_context or {}),
+            "onglets": onglets,
+            "title": "Demandes de soumission",
+            "export_url": reverse("admin:pages_demandesoumission_export"),
+        }
+        return super().changelist_view(request, extra_context=extra_context)
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        if change and "statut" in form.changed_data:
+            HistoriqueSoumission.objects.create(soumission=obj, statut=obj.statut, par=request.user)
+
+    def _changer_statut(self, request, queryset, statut):
+        for demande in queryset.exclude(statut=statut):
+            demande.statut = statut
+            demande.save(update_fields=["statut"])
+            HistoriqueSoumission.objects.create(soumission=demande, statut=statut, par=request.user)
+
+    @admin.action(description="Passer en analyse")
+    def passer_en_analyse(self, request, queryset):
+        self._changer_statut(request, queryset, DemandeSoumission.Statut.ANALYSE)
+
+    @admin.action(description="Marquer « Proposition envoyée »")
+    def marquer_proposition_envoyee(self, request, queryset):
+        self._changer_statut(request, queryset, DemandeSoumission.Statut.PROPOSITION)
+
+    def exporter_tout(self, request):
+        if not self.has_view_permission(request):
+            raise PermissionDenied
+        queryset = DemandeSoumission.objects.select_related("service")
+        statut = request.GET.get("statut__exact")
+        if statut:
+            queryset = queryset.filter(statut=statut)
+        return self._csv(queryset)
+
+    @admin.action(description="Exporter la sélection (CSV)")
+    def exporter_csv(self, request, queryset):
+        return self._csv(queryset.select_related("service"))
+
+    def _csv(self, queryset):
+        reponse = HttpResponse(content_type="text/csv; charset=utf-8")
+        reponse["Content-Disposition"] = 'attachment; filename="demandes_soumission.csv"'
+        reponse.write("\ufeff")
+        writer = csv.writer(reponse, delimiter=";")
+        writer.writerow(["Numéro", "Reçue le", "Nom", "Organisation", "Courriel", "Téléphone", "Type",
+                         "Personnes", "Service", "Intervention", "Échéancier", "Budget", "Statut"])
+        for d in queryset:
+            writer.writerow([
+                d.numero, d.cree_le.strftime("%Y-%m-%d %H:%M"), d.nom, d.organisation, d.courriel,
+                d.telephone, d.type_organisation, d.nb_personnes, d.service.nom if d.service else "",
+                d.get_intervention_display(), d.echeancier, d.get_budget_display(), d.get_statut_display(),
+            ])
+        return reponse
+    
+@admin.register(Page)
+class PageAdmin(admin.ModelAdmin):
+    list_display = ("titre", "slug", "publie", "mis_a_jour", "voir")
+    list_editable = ("publie",)
+    prepopulated_fields = {"slug": ("titre",)}
+    search_fields = ("titre", "contenu")
+
+    @admin.display(description="Sur le site")
+    def voir(self, obj):
+        return format_html('<a href="{}" target="_blank" rel="noopener">Voir ↗</a>', obj.get_absolute_url())
+
+
+@admin.register(Parametres)
+class ParametresAdmin(admin.ModelAdmin):
+    fieldsets = (
+        ("Entreprise", {"fields": ("nom_entreprise", "courriel_public", "telephone", "region")}),
+        ("Notifications", {"fields": ("courriel_notifications",)}),
+        ("Loi 25", {"fields": ("responsable_rp",)}),
+        ("Réservations", {"fields": ("delai_minimum_heures", "horizon_jours")}),
+        ("Réseaux sociaux", {"fields": ("linkedin", "facebook")}),
+    )
+
+    def has_add_permission(self, request):
+        return not Parametres.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def changelist_view(self, request, extra_context=None):
+        parametres = Parametres.charger()
+        return redirect(reverse("admin:pages_parametres_change", args=[parametres.pk]))

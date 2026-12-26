@@ -4,21 +4,23 @@ from zoneinfo import ZoneInfo
 
 from django.utils import timezone
 
-from .models import Disponibilite, JourFerme, RendezVous
+from .models import Disponibilite, JourFerme, Parametres, RendezVous
 
 FUSEAU = ZoneInfo("America/Toronto")
 DUREE = RendezVous.DUREE
-DELAI_MINIMUM = timedelta(hours=12) 
-HORIZON_JOURS = 60                    
+
+
+def horizon_jours():
+    return Parametres.charger().horizon_jours
 
 
 class Agenda:
-    """Charge en une fois les règles, les jours fermés et les plages prises."""
-
     def __init__(self, debut, fin):
+        parametres = Parametres.charger()
         self.maintenant = timezone.now()
         self.aujourd_hui = timezone.localdate()
-        self.limite = self.aujourd_hui + timedelta(days=HORIZON_JOURS)
+        self.delai = timedelta(hours=parametres.delai_minimum_heures)
+        self.limite = self.aujourd_hui + timedelta(days=parametres.horizon_jours)
 
         self.regles = defaultdict(list)
         for d in Disponibilite.objects.filter(actif=True):
@@ -32,7 +34,8 @@ class Agenda:
         self.pris = set(
             RendezVous.objects.filter(
                 statut=RendezVous.Statut.CONFIRME,
-                debut__gte=borne_debut, debut__lt=borne_fin,
+                debut__gte=borne_debut,
+                debut__lt=borne_fin,
             ).values_list("debut", flat=True)
         )
 
@@ -44,7 +47,7 @@ class Agenda:
             t = datetime.combine(jour, h_debut, tzinfo=FUSEAU)
             fin = datetime.combine(jour, h_fin, tzinfo=FUSEAU)
             while t + DUREE <= fin:
-                if t >= self.maintenant + DELAI_MINIMUM and t not in self.pris:
+                if t >= self.maintenant + self.delai and t not in self.pris:
                     resultats.add(t)
                 t += DUREE
         return sorted(resultats)

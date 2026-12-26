@@ -1,0 +1,38 @@
+{% extends "pages/base.html" %}
+
+{% block title %}{{ page.titre }} | Partenaire RH et opérations{% endblock %}
+
+{% block content %}
+
+<article class="mx-auto max-w-[760px] px-6 pb-24 pt-14">
+  <h1 class="font-titre text-[40px] font-semibold leading-[1.06] tracking-tight text-encre sm:text-[52px]">{{ page.titre }}</h1>
+  <p class="mt-4 border-b border-ligne pb-6 text-sm text-gris">Mise à jour le {{ page.mis_a_jour|date:"j F Y" }}</p>
+
+  <div class="mt-10 space-y-5 text-[17px] leading-[1.75] text-[#3a3a39]">
+    {% for b in blocs %}
+      {% if b.type == "titre" %}
+        <h2 id="{{ b.ancre }}" class="scroll-mt-28 pt-4 font-titre text-3xl font-semibold text-encre">{{ b.texte }}</h2>
+      {% elif b.type == "liste" %}
+        <ul class="space-y-2.5">
+          {% for item in b.items %}
+            <li class="flex gap-3"><span class="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-bordeaux"></span><span>{{ item }}</span></li>
+          {% endfor %}
+        </ul>
+      {% elif b.type == "citation" %}
+        <blockquote class="border-l-4 border-bordeaux py-1 pl-6 font-titre text-2xl leading-snug text-encre">{{ b.texte }}</blockquote>
+      {% else %}
+        <p>{{ b.texte }}</p>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <div class="mt-14 flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-bordeaux-pale px-8 py-7">
+    <div>
+      <p class="font-titre text-2xl font-semibold text-encre">Une question sur cette page ?</p>
+      <p class="text-[#4A4A48]">Écrivez-nous, nous vous répondons rapidement.</p>
+    </div>
+    <a href="{% url 'contact' %}" class="rounded-lg bg-bordeaux px-5 py-3 font-semibold text-white transition hover:bg-bordeaux-fonce">Nous écrire</a>
+  </div>
+</article>
+
+{% endblock %}
