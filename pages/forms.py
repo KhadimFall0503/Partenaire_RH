@@ -210,3 +210,19 @@ class DemandeSoumissionForm(forms.ModelForm):
 
     def est_spam(self):
         return bool(self.cleaned_data.get("site_web"))
+    
+    
+class InfolettreForm(forms.Form):
+    courriel = forms.EmailField(
+        label="Votre courriel",
+        error_messages={"required": "Indiquez votre courriel.", "invalid": "Ce courriel n'est pas valide."},
+        widget=forms.EmailInput(attrs={"placeholder": "Votre courriel", "autocomplete": "email"}),
+    )
+    site_web = forms.CharField(required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["courriel"].widget.attrs["class"] = CLASSE_CHAMP
+
+    def est_spam(self):
+        return bool(self.cleaned_data.get("site_web"))

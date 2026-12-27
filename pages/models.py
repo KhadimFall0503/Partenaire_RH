@@ -388,23 +388,23 @@ class RendezVous(models.Model):
     lien_visio = models.URLField("lien de visioconférence", blank=True)
     note_interne = models.TextField(blank=True)
     jeton = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    plage_reservee = models.DateTimeField(null=True, blank=True, unique=True, editable=False)
     cree_le = models.DateTimeField("réservé le", auto_now_add=True)
 
     class Meta:
         ordering = ["-debut"]
         verbose_name = "rendez-vous"
         verbose_name_plural = "rendez-vous"
-        constraints = [
-            models.UniqueConstraint(
-                fields=["debut"],
-                condition=models.Q(statut="confirme"),
-                name="rendezvous_plage_unique",
-                violation_error_message="Un rendez-vous confirmé existe déjà à cette date et heure.",
-            ),
-        ]
 
     def __str__(self):
         return f"{self.numero} · {self.organisation}"
+    
+    def save(self, *args, **kwargs):
+        self.plage_reservee = self.debut if self.statut == self.Statut.CONFIRME else None
+        champs = kwargs.get("update_fields")
+        if champs is not None and ("statut" in champs or "debut" in champs):
+            kwargs["update_fields"] = set(champs) | {"plage_reservee"}
+        super().save(*args, **kwargs)
 
     @property
     def numero(self):
@@ -636,3 +636,21 @@ class Parametres(models.Model):
     def charger(cls):
         parametres, _ = cls.objects.get_or_create(pk=1)
         return parametres
+    
+    
+class AbonneInfolettre(models.Model):
+    courriel = models.EmailField(unique=True)
+    actif = models.BooleanField("inscription confirmée", default=False)
+    jeton = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    consentement_le = models.DateTimeField("demande d'inscription le")
+    confirme_le = models.DateTimeField("confirmé le", null=True, blank=True)
+    desabonne_le = models.DateTimeField("désabonné le", null=True, blank=True)
+    cree_le = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-cree_le"]
+        verbose_name = "abonné à l'infolettre"
+        verbose_name_plural = "abonnés à l'infolettre"
+
+    def __str__(self):
+        return self.courriel

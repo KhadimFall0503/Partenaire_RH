@@ -1,0 +1,23 @@
+{% extends "pages/base.html" %}
+
+{% block title %}Désabonnement | Partenaire RH et opérations{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-[560px] px-6 py-28 text-center">
+  {% if abonne.actif %}
+    <h1 class="font-titre text-[44px] font-semibold leading-tight tracking-tight text-encre">Se désabonner ?</h1>
+    <p class="mt-4 text-lg leading-relaxed text-[#4A4A48]">
+      Vous ne recevrez plus l'infolettre à <strong class="text-encre">{{ abonne.courriel }}</strong>.
+    </p>
+    <form method="post" class="mt-10 flex flex-wrap justify-center gap-3">
+      {% csrf_token %}
+      <button type="submit" class="rounded-lg bg-bordeaux px-7 py-3.5 font-semibold text-white transition hover:bg-bordeaux-fonce">Me désabonner</button>
+      <a href="{% url 'accueil' %}" class="rounded-lg border-[1.5px] border-bordeaux px-7 py-3.5 font-semibold text-bordeaux transition hover:bg-bordeaux-pale">Rester abonné</a>
+    </form>
+  {% else %}
+    <h1 class="font-titre text-[44px] font-semibold leading-tight tracking-tight text-encre">Vous êtes désabonné</h1>
+    <p class="mt-4 text-lg leading-relaxed text-[#4A4A48]">Vous ne recevrez plus notre infolettre. Vous pouvez vous réinscrire à tout moment.</p>
+    <a href="{% url 'accueil' %}" class="mt-10 inline-block rounded-lg bg-bordeaux px-7 py-3.5 font-semibold text-white transition hover:bg-bordeaux-fonce">Retour à l'accueil</a>
+  {% endif %}
+</section>
+{% endblock %}

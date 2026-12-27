@@ -1,0 +1,16 @@
+{% extends "admin/base_site.html" %}
+
+{% block title %}Accès temporairement bloqué | Partenaire RH{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+<div style="max-width: 460px; margin: 60px auto; text-align: center;">
+  <h1>Accès temporairement bloqué</h1>
+  <p style="font-size: 15px; line-height: 1.6; color: var(--body-quiet-color);">
+    Trop de tentatives de connexion ont échoué. Par sécurité, l'accès est bloqué pendant 30 minutes.
+    Réessayez plus tard, ou contactez la personne responsable du site.
+  </p>
+  <p style="margin-top: 28px;"><a href="/" class="button">Retour au site</a></p>
+</div>
+{% endblock %}

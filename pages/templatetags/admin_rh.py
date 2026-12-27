@@ -19,6 +19,7 @@ MENU = [
         ("Forfaits", "admin:pages_forfait_changelist", "pages.view_forfait"),
         ("Problématiques", "admin:pages_problematique_changelist", "pages.view_problematique"),
         ("Ressources", "admin:pages_ressource_changelist", "pages.view_ressource"),
+        ("Infolettre", "admin:pages_abonneinfolettre_changelist", "pages.view_abonneinfolettre"),
         ("Pages", "admin:pages_page_changelist", "pages.view_page"),
         ("Statistiques", "admin_statistiques", None),
         ("Utilisateurs", "admin:auth_user_changelist", "auth.view_user"),
@@ -31,6 +32,7 @@ MENU = [
         ("Types de forfaits", "admin:pages_typeforfait_changelist", "pages.view_typeforfait"),
         ("Catégories de ressources", "admin:pages_categorieressource_changelist", "pages.view_categorieressource"),
         ("Groupes", "admin:auth_group_changelist", "auth.view_group"),
+        ("Tentatives de connexion", "admin:axes_accessattempt_changelist", "axes.view_accessattempt"),
     ]),
 ]
 

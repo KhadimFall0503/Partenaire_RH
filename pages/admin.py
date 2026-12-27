@@ -1,17 +1,16 @@
 import csv
 from django.core.exceptions import PermissionDenied
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404,HttpResponse
 from django.shortcuts import get_object_or_404,redirect
-from django.urls import reverse
-from django.urls import path
+from django.urls import reverse,path
 from django.contrib import admin
-from django.http import HttpResponse
 from django.utils.html import format_html
+from django import forms
 
 from .models import (
     CategorieRessource, CategorieService, DemandeContact, Forfait,
     Problematique, Ressource, Service, TypeForfait,Disponibilite, JourFerme, RendezVous,Diagnostic,DemandeSoumission,HistoriqueSoumission,
-    Parametres,Page
+    Parametres,Page,AbonneInfolettre
     
 )
 
@@ -184,6 +183,20 @@ class DisponibiliteAdmin(admin.ModelAdmin):
 class JourFermeAdmin(admin.ModelAdmin):
     list_display = ("date", "motif")
     date_hierarchy = "date"
+    
+class RendezVousAdminForm(forms.ModelForm):
+    class Meta:
+        model = RendezVous
+        fields = "__all__"
+
+    def clean(self):
+        donnees = super().clean()
+        debut = donnees.get("debut")
+        if debut and donnees.get("statut") == RendezVous.Statut.CONFIRME:
+            pris = RendezVous.objects.filter(plage_reservee=debut).exclude(pk=self.instance.pk)
+            if pris.exists():
+                raise forms.ValidationError({"debut": "Un rendez-vous confirmé existe déjà à cette date et heure."})
+        return donnees
 
 
 @admin.register(RendezVous)
@@ -195,6 +208,7 @@ class RendezVousAdmin(admin.ModelAdmin):
     date_hierarchy = "debut"
     readonly_fields = ("jeton", "cree_le", "consentement_le")
     actions = ["marquer_termine", "marquer_annule"]
+    form = RendezVousAdminForm
     fieldsets = (
         ("Rendez-vous", {"fields": ("debut", "mode", "lien_visio", "statut")}),
         ("Client", {"fields": ("nom", "organisation", "type_organisation", "courriel", "telephone")}),
@@ -212,11 +226,11 @@ class RendezVousAdmin(admin.ModelAdmin):
 
     @admin.action(description="Marquer comme terminé")
     def marquer_termine(self, request, queryset):
-        queryset.update(statut=RendezVous.Statut.TERMINE)
+        queryset.update(statut=RendezVous.Statut.TERMINE, plage_reservee=None)
 
     @admin.action(description="Marquer comme annulé")
     def marquer_annule(self, request, queryset):
-        queryset.update(statut=RendezVous.Statut.ANNULE)
+        queryset.update(statut=RendezVous.Statut.ANNULE, plage_reservee=None)
         
 @admin.register(Diagnostic)
 class DiagnosticAdmin(admin.ModelAdmin):
@@ -403,3 +417,25 @@ class ParametresAdmin(admin.ModelAdmin):
     def changelist_view(self, request, extra_context=None):
         parametres = Parametres.charger()
         return redirect(reverse("admin:pages_parametres_change", args=[parametres.pk]))
+    
+@admin.register(AbonneInfolettre)
+class AbonneInfolettreAdmin(admin.ModelAdmin):
+    list_display = ("courriel", "actif", "confirme_le", "desabonne_le", "cree_le")
+    list_filter = ("actif", "cree_le")
+    search_fields = ("courriel",)
+    readonly_fields = ("courriel", "consentement_le", "confirme_le", "desabonne_le", "cree_le")
+    actions = ["exporter_csv"]
+
+    def has_add_permission(self, request):
+        return False
+
+    @admin.action(description="Exporter les abonnés confirmés (CSV)")
+    def exporter_csv(self, request, queryset):
+        reponse = HttpResponse(content_type="text/csv; charset=utf-8")
+        reponse["Content-Disposition"] = 'attachment; filename="abonnes_infolettre.csv"'
+        reponse.write("\ufeff")
+        writer = csv.writer(reponse, delimiter=";")
+        writer.writerow(["Courriel", "Confirmé le"])
+        for abonne in queryset.filter(actif=True):
+            writer.writerow([abonne.courriel, abonne.confirme_le.strftime("%Y-%m-%d") if abonne.confirme_le else ""])
+        return reponse

@@ -20,4 +20,8 @@ urlpatterns = [
     path("soumission/", views.SoumissionView.as_view(), name="soumission"),
     path("soumission/merci/", views.SoumissionMerciView.as_view(), name="soumission_merci"),
     path("page/<slug:slug>/", views.PageView.as_view(), name="page"),
+    path("infolettre/", views.InfolettreView.as_view(), name="infolettre"),
+    path("infolettre/merci/", views.InfolettreMerciView.as_view(), name="infolettre_merci"),
+    path("infolettre/confirmer/<uuid:jeton>/", views.InfolettreConfirmerView.as_view(), name="infolettre_confirmer"),
+    path("infolettre/desabonner/<uuid:jeton>/", views.InfolettreDesabonnerView.as_view(), name="infolettre_desabonner"),
 ]

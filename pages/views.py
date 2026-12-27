@@ -9,12 +9,19 @@ from django.db.models import Count, Prefetch, Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
-from django.views.generic import CreateView, DetailView, ListView, TemplateView
+from django.views.generic import CreateView, DetailView, FormView, ListView, TemplateView
 
 from .dates_fr import date_fr, heure_fr, mois_fr
 from .diagnostic import recommander
-from .forms import DemandeContactForm, DemandeSoumissionForm, DiagnosticForm, RendezVousForm
+from .forms import (
+    DemandeContactForm,
+    DemandeSoumissionForm,
+    DiagnosticForm,
+    InfolettreForm,
+    RendezVousForm,
+)
 from .models import (
+    AbonneInfolettre,
     CategorieRessource,
     CategorieService,
     Clientele,
@@ -37,16 +44,42 @@ logger = logging.getLogger(__name__)
 
 SIGNATURE = "Partenaire RH et opérations"
 
+FAQ_FORFAITS = [
+    (
+        "Pourquoi les tarifs sont-ils « sur soumission » ?",
+        "Chaque organisation a une réalité différente. Nous préparons une proposition adaptée "
+        "à votre taille, à votre besoin et à l'échéancier souhaité.",
+    ),
+    (
+        "Comment se déroule une demande de soumission ?",
+        "Vous décrivez votre besoin dans le formulaire et recevez un accusé de réception immédiat. "
+        "Nous analysons votre contexte, puis vous envoyons une proposition détaillée par courriel.",
+    ),
+    (
+        "Quelle est la différence entre un projet et l'accompagnement mensuel ?",
+        "Un projet répond à un besoin précis, avec un début, une fin et des livrables définis. "
+        "L'accompagnement mensuel vous donne un partenaire RH régulier, de 5 à 15 heures par mois, "
+        "pour les suivis courants et les nouveaux besoins.",
+    ),
+    (
+        "Vos services s'adressent-ils aux OBNL ?",
+        "Oui. Nous accompagnons les OBNL dans la gestion des employés et des bénévoles, "
+        "le suivi des exigences des bailleurs de fonds et la gouvernance.",
+    ),
+    (
+        "Comment fonctionne la consultation gratuite ?",
+        "Vous choisissez un moment en ligne. Nous échangeons 30 minutes en visioconférence ou par "
+        "téléphone pour comprendre votre besoin, sans engagement.",
+    ),
+]
 
-# --- Outils pour les courriels -------------------------------------------
 
 def courriel_equipe():
-    # Adresse définie dans Paramètres (admin), sinon celle de settings.py
     return Parametres.charger().courriel_notifications or settings.COURRIEL_EQUIPE
 
 
 def sujet(texte):
-    # Retire les retours à la ligne : empêche l'injection d'en-têtes dans le courriel
+    # Retire les retours à la ligne pour empêcher l'injection d'en-têtes
     return " ".join(str(texte).split())[:200]
 
 
@@ -63,10 +96,7 @@ def envoyer_courriel(objet, message, destinataires, reference):
         logger.exception("Échec de l'envoi du courriel pour %s", reference)
 
 
-# --- Pages de contenu -----------------------------------------------------
-
 class AccueilView(TemplateView):
-    """Page d'accueil : domaines d'intervention et aperçu des forfaits."""
     template_name = "pages/accueil.html"
 
     def get_context_data(self, **kwargs):
@@ -77,7 +107,6 @@ class AccueilView(TemplateView):
 
 
 class ServicesView(ListView):
-    """Catalogue des services, groupés par catégorie, avec filtre PME / OBNL et recherche."""
     template_name = "pages/services.html"
     context_object_name = "categories"
 
@@ -85,7 +114,6 @@ class ServicesView(ListView):
         services = Service.objects.filter(actif=True)
         clientele = self.request.GET.get("clientele")
         if clientele in (Clientele.PME, Clientele.OBNL):
-            # Un service « PME et OBNL » apparaît dans les deux filtres
             services = services.filter(clientele__in=[clientele, Clientele.COMMUNE])
         q = self.request.GET.get("q", "").strip()[:100]
         if q:
@@ -95,7 +123,6 @@ class ServicesView(ListView):
         return services
 
     def get_queryset(self):
-        # Seules les catégories qui contiennent au moins un service filtré sont affichées
         services = self.get_services()
         return (
             CategorieService.objects.filter(actif=True, services__in=services)
@@ -111,7 +138,6 @@ class ServicesView(ListView):
 
 
 class ServiceDetailView(DetailView):
-    """Fiche d'un service : description, livrables, services liés et forfaits qui l'incluent."""
     template_name = "pages/service_detail.html"
     context_object_name = "service"
 
@@ -129,8 +155,18 @@ class ServiceDetailView(DetailView):
 
 
 class ForfaitsView(TemplateView):
-    """Forfaits par type (onglets) avec tableau comparatif des prestations."""
     template_name = "pages/forfaits.html"
+
+    @staticmethod
+    def _intervention(type_forfait):
+        if type_forfait is None:
+            return ""
+        nom = type_forfait.nom.lower()
+        if "ponctuel" in nom:
+            return DemandeSoumission.Intervention.PONCTUELLE
+        if "mensuel" in nom:
+            return DemandeSoumission.Intervention.MENSUEL
+        return DemandeSoumission.Intervention.PROJET
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -140,7 +176,6 @@ class ForfaitsView(TemplateView):
             )
         )
 
-        # Onglet choisi : ?type=slug, sinon le type mis en avant, sinon le premier
         slug = self.request.GET.get("type")
         selection = next((t for t in types if t.slug == slug), None)
         if selection is None:
@@ -148,7 +183,6 @@ class ForfaitsView(TemplateView):
 
         forfaits = selection.forfaits_actifs if selection else []
 
-        # Tableau comparatif : une ligne par prestation, cochée pour chaque forfait qui l'inclut
         prestations = []
         for forfait in forfaits:
             for prestation in forfait.liste_prestations():
@@ -165,12 +199,13 @@ class ForfaitsView(TemplateView):
             "forfaits": forfaits,
             "comparaison": comparaison,
             "autres_types": [t for t in types if t != selection],
+            "intervention": self._intervention(selection),
+            "faq": FAQ_FORFAITS,
         })
         return context
 
 
 class MissionsView(TemplateView):
-    """Espaces PME et OBNL : chaque problématique et les services qui y répondent."""
     template_name = "pages/missions.html"
 
     def get_context_data(self, **kwargs):
@@ -184,7 +219,6 @@ class MissionsView(TemplateView):
 
 
 class RessourcesView(ListView):
-    """Liste des ressources avec recherche, filtre par catégorie et article « À la une »."""
     template_name = "pages/ressources.html"
     context_object_name = "ressources"
     paginate_by = 8
@@ -195,7 +229,6 @@ class RessourcesView(ListView):
         self.q = self.request.GET.get("q", "").strip()[:100]
         self.filtre = bool(self.categorie_active or self.q)
 
-        # Sans filtre, la ressource la plus récente va « À la une » et sort de la liste
         queryset = base
         self.a_la_une = None
         if not self.filtre:
@@ -222,7 +255,6 @@ class RessourcesView(ListView):
             .annotate(nb=Count("ressources", filter=Q(ressources__publie=True)))
             .filter(nb__gt=0)
         )
-        # Garde les filtres actifs dans les liens de pagination
         params = self.request.GET.copy()
         params.pop("page", None)
         context["params_pagination"] = params.urlencode()
@@ -230,7 +262,6 @@ class RessourcesView(ListView):
 
 
 class RessourceDetailView(DetailView):
-    """Article ou guide : contenu découpé en blocs, service lié et suggestions de lecture."""
     template_name = "pages/ressource_detail.html"
     context_object_name = "ressource"
 
@@ -248,22 +279,32 @@ class RessourceDetailView(DetailView):
         return context
 
 
-# --- Contact --------------------------------------------------------------
+class PageView(DetailView):
+    template_name = "pages/page.html"
+    context_object_name = "page"
+
+    def get_queryset(self):
+        return Page.objects.filter(publie=True)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["blocs"] = self.object.blocs()
+        return context
+
 
 class ContactView(CreateView):
-    """Formulaire « Écrire un message » : enregistre la demande et envoie deux courriels."""
     model = DemandeContact
     form_class = DemandeContactForm
     template_name = "pages/contact.html"
     success_url = reverse_lazy("contact_merci")
 
     def form_valid(self, form):
-        # Champ caché rempli = robot : on simule un succès sans rien enregistrer
+        # Robot détecté : on simule un succès sans rien enregistrer
         if form.est_spam():
             return redirect(self.success_url)
 
         demande = form.save(commit=False)
-        demande.consentement_le = timezone.now()  # Preuve du consentement (Loi 25)
+        demande.consentement_le = timezone.now()
         demande.save()
         self.request.session["demande_contact_id"] = demande.pk
 
@@ -294,7 +335,6 @@ class ContactView(CreateView):
 
 
 class ContactMerciView(TemplateView):
-    """Confirmation après l'envoi d'un message (la demande est retrouvée par la session)."""
     template_name = "pages/contact_merci.html"
 
     def get_context_data(self, **kwargs):
@@ -304,10 +344,7 @@ class ContactMerciView(TemplateView):
         return context
 
 
-# --- Consultation gratuite ------------------------------------------------
-
 class ConsultationView(CreateView):
-    """Réservation d'une consultation : calendrier du mois, plages libres et coordonnées."""
     model = RendezVous
     form_class = RendezVousForm
     template_name = "pages/consultation.html"
@@ -315,7 +352,6 @@ class ConsultationView(CreateView):
 
     @staticmethod
     def _lire_date(texte, fmt):
-        # Une date invalide dans l'URL est simplement ignorée
         try:
             return datetime.strptime(texte, fmt).date()
         except (TypeError, ValueError):
@@ -327,14 +363,12 @@ class ConsultationView(CreateView):
         premier_min = aujourd_hui.replace(day=1)
         premier_max = (aujourd_hui + timedelta(days=horizon_jours())).replace(day=1)
 
-        # Mois affiché : ?mois=AAAA-MM, sinon celui du jour choisi, sinon le mois courant
         jour = self._lire_date(self.request.GET.get("jour"), "%Y-%m-%d")
         premier = self._lire_date(self.request.GET.get("mois"), "%Y-%m")
         if premier is None:
             premier = jour.replace(day=1) if jour else premier_min
         premier = min(max(premier, premier_min), premier_max)
 
-        # L'agenda charge disponibilités, jours fermés et plages prises en une seule fois
         semaines_dates = calendar.Calendar(firstweekday=0).monthdatescalendar(premier.year, premier.month)
         agenda = Agenda(semaines_dates[0][0], semaines_dates[-1][-1])
         creneaux_par_jour = {
@@ -345,7 +379,6 @@ class ConsultationView(CreateView):
         }
         jours_dispo = [d for d, creneaux in sorted(creneaux_par_jour.items()) if creneaux]
 
-        # Jour sans plage libre : on sélectionne le premier jour disponible du mois
         if jour not in jours_dispo:
             jour = jours_dispo[0] if jours_dispo else None
 
@@ -365,7 +398,6 @@ class ConsultationView(CreateView):
         ]
         context["mois_libelle"] = mois_fr(premier.year, premier.month)
 
-        # Flèches ‹ › limitées au mois courant et à l'horizon de réservation
         precedent = (premier - timedelta(days=1)).replace(day=1)
         suivant = (premier + timedelta(days=32)).replace(day=1)
         context["mois_precedent"] = f"?mois={precedent:%Y-%m}" if precedent >= premier_min else ""
@@ -382,7 +414,6 @@ class ConsultationView(CreateView):
             for t in creneaux_par_jour.get(jour, [])
         ]
 
-        # Après une erreur de formulaire, la plage choisie reste cochée
         choisi = self.request.POST.get("creneau", "")
         context["creneau_choisi"] = choisi
         context["libelle_choisi"] = next(
@@ -398,7 +429,7 @@ class ConsultationView(CreateView):
         rdv.debut = form.cleaned_data["creneau"]
         rdv.consentement_le = timezone.now()
         try:
-            # La contrainte unique de la base empêche deux réservations sur la même plage
+            # Le champ unique plage_reservee bloque une double réservation simultanée
             with transaction.atomic():
                 rdv.save()
         except IntegrityError:
@@ -445,7 +476,6 @@ class ConsultationView(CreateView):
 
 
 class ConsultationMerciView(TemplateView):
-    """Confirmation de la réservation."""
     template_name = "pages/consultation_merci.html"
 
     def get_context_data(self, **kwargs):
@@ -456,7 +486,6 @@ class ConsultationMerciView(TemplateView):
 
 
 class AnnulerConsultationView(TemplateView):
-    """Annulation par le client, via le lien unique (jeton) reçu par courriel."""
     template_name = "pages/consultation_annuler.html"
     http_method_names = ["get", "post"]
 
@@ -465,7 +494,6 @@ class AnnulerConsultationView(TemplateView):
         return super().dispatch(request, *args, **kwargs)
 
     def annulable(self):
-        # Seul un rendez-vous confirmé et à venir peut être annulé
         return self.rdv.statut == RendezVous.Statut.CONFIRME and self.rdv.debut > timezone.now()
 
     def post(self, request, *args, **kwargs):
@@ -478,7 +506,6 @@ class AnnulerConsultationView(TemplateView):
                 [courriel_equipe()],
                 self.rdv.numero,
             )
-        # Redirection après POST : évite une double annulation si la page est rechargée
         return redirect(request.path)
 
     def get_context_data(self, **kwargs):
@@ -488,16 +515,12 @@ class AnnulerConsultationView(TemplateView):
         return context
 
 
-# --- Diagnostic interactif ------------------------------------------------
-
 class DiagnosticView(CreateView):
-    """Diagnostic en 5 questions : enregistre les réponses et calcule une recommandation."""
     model = Diagnostic
     form_class = DiagnosticForm
     template_name = "pages/diagnostic.html"
 
     def get_initial(self):
-        # ?type=PME ou ?type=OBNL (depuis l'accueil) préremplit la question 1
         initial = super().get_initial()
         type_organisation = self.request.GET.get("type")
         if type_organisation in (Clientele.PME, Clientele.OBNL):
@@ -512,7 +535,6 @@ class DiagnosticView(CreateView):
 
     def form_valid(self, form):
         diagnostic = form.save()
-        # Les règles de recommandation sont dans diagnostic.py
         services, type_forfait = recommander(diagnostic)
         diagnostic.services.set(services)
         diagnostic.type_forfait = type_forfait
@@ -536,7 +558,6 @@ class DiagnosticView(CreateView):
 
 
 class DiagnosticResultatView(DetailView):
-    """Résultat du diagnostic, retrouvé par son jeton (UUID impossible à deviner)."""
     model = Diagnostic
     template_name = "pages/diagnostic_resultat.html"
     context_object_name = "diagnostic"
@@ -552,17 +573,13 @@ class DiagnosticResultatView(DetailView):
         return context
 
 
-# --- Demande de soumission ------------------------------------------------
-
 class SoumissionView(CreateView):
-    """Demande de soumission avec pièce jointe facultative (stockée dans un dossier privé)."""
     model = DemandeSoumission
     form_class = DemandeSoumissionForm
     template_name = "pages/soumission.html"
     success_url = reverse_lazy("soumission_merci")
 
     def get_initial(self):
-        # Préremplissage depuis une fiche de service : ?service=slug
         initial = super().get_initial()
         slug = self.request.GET.get("service", "")[:220]
         if slug:
@@ -585,9 +602,8 @@ class SoumissionView(CreateView):
         demande.consentement_le = timezone.now()
         fichier = form.cleaned_data.get("fichier")
         if fichier:
-            # Le fichier est renommé sur le disque : on garde le nom d'origine pour l'admin
+            # Le fichier est renommé sur le disque : on conserve le nom d'origine
             demande.nom_fichier = fichier.name[:255]
-        # La demande et sa première ligne d'historique sont enregistrées ensemble
         with transaction.atomic():
             demande.save()
             HistoriqueSoumission.objects.create(soumission=demande, statut=demande.statut)
@@ -630,7 +646,6 @@ class SoumissionView(CreateView):
 
 
 class SoumissionMerciView(TemplateView):
-    """Confirmation de la demande de soumission."""
     template_name = "pages/soumission_merci.html"
 
     def get_context_data(self, **kwargs):
@@ -642,17 +657,87 @@ class SoumissionMerciView(TemplateView):
         return context
 
 
-# --- Pages légales --------------------------------------------------------
+class InfolettreView(FormView):
+    template_name = "pages/infolettre.html"
+    form_class = InfolettreForm
+    success_url = reverse_lazy("infolettre_merci")
 
-class PageView(DetailView):
-    """Page de contenu modifiable dans l'admin (politique de confidentialité, témoins, etc.)."""
-    template_name = "pages/page.html"
-    context_object_name = "page"
+    def form_valid(self, form):
+        if form.est_spam():
+            return redirect(self.success_url)
 
-    def get_queryset(self):
-        return Page.objects.filter(publie=True)
+        courriel = form.cleaned_data["courriel"].strip().lower()
+        try:
+            abonne, _ = AbonneInfolettre.objects.get_or_create(
+                courriel=courriel, defaults={"consentement_le": timezone.now()}
+            )
+        except IntegrityError:
+            abonne = AbonneInfolettre.objects.get(courriel=courriel)
+
+        # Même réponse qu'il soit déjà abonné ou non : personne ne peut deviner qui est inscrit
+        if not abonne.actif:
+            abonne.consentement_le = timezone.now()
+            abonne.desabonne_le = None
+            abonne.save(update_fields=["consentement_le", "desabonne_le"])
+            lien = self.request.build_absolute_uri(reverse("infolettre_confirmer", args=[abonne.jeton]))
+            envoyer_courriel(
+                "Confirmez votre inscription à l'infolettre",
+                (
+                    "Bonjour,\n\n"
+                    f"Pour recevoir les conseils RH de {SIGNATURE} une fois par mois, "
+                    f"confirmez votre inscription :\n{lien}\n\n"
+                    "Si vous n'avez rien demandé, ignorez simplement ce courriel.\n\n"
+                    f"{SIGNATURE}"
+                ),
+                [abonne.courriel],
+                f"infolettre {abonne.pk}",
+            )
+        return redirect(self.success_url)
+
+
+class InfolettreMerciView(TemplateView):
+    template_name = "pages/infolettre_message.html"
+    extra_context = {
+        "titre": "Vérifiez votre boîte courriel",
+        "texte": "Nous venons de vous envoyer un lien pour confirmer votre inscription. "
+                 "Pensez à regarder dans vos courriers indésirables.",
+    }
+
+
+class InfolettreConfirmerView(TemplateView):
+    template_name = "pages/infolettre_message.html"
+    extra_context = {
+        "titre": "Inscription confirmée",
+        "texte": "Merci ! Vous recevrez nos conseils RH et administratifs une fois par mois.",
+        "succes": True,
+    }
+
+    def get(self, request, *args, **kwargs):
+        abonne = get_object_or_404(AbonneInfolettre, jeton=kwargs["jeton"])
+        if not abonne.actif:
+            abonne.actif = True
+            abonne.confirme_le = timezone.now()
+            abonne.desabonne_le = None
+            abonne.save(update_fields=["actif", "confirme_le", "desabonne_le"])
+        return super().get(request, *args, **kwargs)
+
+
+class InfolettreDesabonnerView(TemplateView):
+    template_name = "pages/infolettre_desabonner.html"
+    http_method_names = ["get", "post"]
+
+    def dispatch(self, request, *args, **kwargs):
+        self.abonne = get_object_or_404(AbonneInfolettre, jeton=kwargs["jeton"])
+        return super().dispatch(request, *args, **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        if self.abonne.actif:
+            self.abonne.actif = False
+            self.abonne.desabonne_le = timezone.now()
+            self.abonne.save(update_fields=["actif", "desabonne_le"])
+        return redirect(request.path)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["blocs"] = self.object.blocs()
+        context["abonne"] = self.abonne
         return context

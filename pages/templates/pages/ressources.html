@@ -4,8 +4,9 @@
 
 {% block content %}
 
+{# --- En-tête : titre, recherche et catégories ----------------------------- #}
 <section class="relative overflow-hidden">
-  <div class="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-bordeaux/10 blur-3xl"></div>
+  <div class="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-bordeaux/10 blur-3xl" aria-hidden="true"></div>
 
   <div class="relative mx-auto max-w-[1440px] px-6 pb-12 pt-16 text-center lg:px-24">
     <span class="inline-flex items-center gap-2 rounded-full border border-bordeaux/15 bg-white/70 px-4 py-1.5 text-[12.5px] font-semibold uppercase tracking-[0.14em] text-bordeaux">
@@ -19,44 +20,48 @@
       Des contenus pratiques pour les gestionnaires, les dirigeants de PME et les responsables d'OBNL.
     </p>
 
-    <!-- Recherche -->
-    <form method="get" class="mx-auto mt-10 flex max-w-2xl items-center gap-2 rounded-2xl border border-ligne bg-white p-2 shadow-[0_6px_24px_rgba(43,26,32,.08)] focus-within:border-bordeaux">
+    <form method="get" role="search"
+          class="mx-auto mt-10 flex max-w-2xl items-center gap-2 rounded-2xl border border-ligne bg-white p-2 shadow-[0_6px_24px_rgba(43,26,32,.08)] focus-within:border-bordeaux">
       {% if categorie_active %}<input type="hidden" name="categorie" value="{{ categorie_active }}">{% endif %}
-      <svg class="ml-3 h-5 w-5 shrink-0 text-gris" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <svg class="ml-3 h-5 w-5 shrink-0 text-gris" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
       </svg>
-      <input type="search" name="q" value="{{ q }}" placeholder="Rechercher un article, un guide, un outil…"
+      <label for="recherche-ressources" class="sr-only">Rechercher une ressource</label>
+      <input id="recherche-ressources" type="search" name="q" value="{{ q }}" maxlength="100"
+             placeholder="Rechercher un article, un guide, un outil…"
              class="h-12 flex-1 bg-transparent px-2 text-[15px] text-encre placeholder:text-gray-400 focus:outline-none">
-      <button class="rounded-xl bg-bordeaux px-6 py-3 text-[14.5px] font-semibold text-white transition hover:bg-bordeaux-fonce">
+      <button type="submit" class="rounded-xl bg-bordeaux px-6 py-3 text-[14.5px] font-semibold text-white transition hover:bg-bordeaux-fonce">
         Rechercher
       </button>
     </form>
 
-    <!-- Catégories -->
-    <div class="mt-6 flex flex-wrap justify-center gap-2">
+    <nav class="mt-6 flex flex-wrap justify-center gap-2" aria-label="Catégories de ressources">
       <a href="{% url 'ressources' %}{% if q %}?q={{ q|urlencode }}{% endif %}"
+         {% if not categorie_active %}aria-current="page"{% endif %}
          class="rounded-full px-4 py-2 text-[13.5px] font-medium transition
                 {% if not categorie_active %}bg-bordeaux text-white{% else %}border border-ligne bg-white text-[#4A4A48] hover:border-bordeaux hover:text-bordeaux{% endif %}">
         Tout
       </a>
       {% for c in categories %}
         <a href="?categorie={{ c.slug }}{% if q %}&q={{ q|urlencode }}{% endif %}"
+           {% if categorie_active == c.slug %}aria-current="page"{% endif %}
            class="rounded-full px-4 py-2 text-[13.5px] font-medium transition
                   {% if categorie_active == c.slug %}bg-bordeaux text-white{% else %}border border-ligne bg-white text-[#4A4A48] hover:border-bordeaux hover:text-bordeaux{% endif %}">
           {{ c.nom }}
         </a>
       {% endfor %}
-    </div>
+    </nav>
   </div>
 </section>
 
-<!-- À la une -->
+{# --- Ressource à la une (page 1, sans filtre) ---------------------------- #}
 {% if a_la_une %}
 <section class="mx-auto max-w-[1100px] px-6 pb-6">
   <div class="grid items-center gap-10 border-y border-ligne py-10 lg:grid-cols-[1.1fr_1fr]">
-    <a href="{{ a_la_une.get_absolute_url }}" class="block overflow-hidden rounded-2xl">
+    <a href="{{ a_la_une.get_absolute_url }}" class="block overflow-hidden rounded-2xl" tabindex="-1" aria-hidden="true">
       {% if a_la_une.image %}
-        <img src="{{ a_la_une.image.url }}" alt="{{ a_la_une.titre }}" class="h-[300px] w-full object-cover transition duration-500 hover:scale-[1.03]">
+        <img src="{{ a_la_une.image.url }}" alt="" loading="lazy"
+             class="h-[300px] w-full object-cover transition duration-500 hover:scale-[1.03]">
       {% else %}
         <div class="grid h-[300px] place-items-center bg-[repeating-linear-gradient(135deg,#E9E2D6_0_14px,#E3DBCD_14px_28px)]">
           <span class="grid h-16 w-16 place-items-center rounded-2xl bg-bordeaux font-titre text-2xl font-bold text-white">RH</span>
@@ -77,13 +82,13 @@
         {% if a_la_une.fichier %}
           <a href="{{ a_la_une.fichier.url }}" download
              class="inline-flex items-center gap-2 rounded-lg bg-bordeaux px-5 py-3 font-semibold text-white transition hover:bg-bordeaux-fonce">
-            Télécharger le guide ({{ a_la_une.format_fichier }}) ↓
+            Télécharger le guide ({{ a_la_une.format_fichier }}) <span aria-hidden="true">↓</span>
           </a>
           {% if a_la_une.nb_pages %}<span class="text-sm text-gris">{{ a_la_une.nb_pages }} pages</span>{% endif %}
         {% else %}
           <a href="{{ a_la_une.get_absolute_url }}"
              class="inline-flex items-center gap-2 rounded-lg bg-bordeaux px-5 py-3 font-semibold text-white transition hover:bg-bordeaux-fonce">
-            Lire l'article →
+            Lire l'article <span aria-hidden="true">→</span>
           </a>
           {% if a_la_une.minutes_lecture %}<span class="text-sm text-gris">{{ a_la_une.minutes_lecture }} min de lecture</span>{% endif %}
         {% endif %}
@@ -93,12 +98,12 @@
 </section>
 {% endif %}
 
-<!-- Liste -->
+{# --- Liste des ressources et pagination ---------------------------------- #}
 <section class="mx-auto max-w-[1100px] px-6 pb-16">
 
   {% if filtre %}
     <div class="flex flex-wrap items-baseline justify-between gap-3 border-b border-ligne py-6">
-      <p class="text-[15px] text-[#4A4A48]">
+      <p class="text-[15px] text-[#4A4A48]" aria-live="polite">
         {{ paginator.count }} résultat{{ paginator.count|pluralize }}{% if q %} pour « {{ q }} »{% endif %}
       </p>
       <a href="{% url 'ressources' %}" class="text-sm font-semibold text-bordeaux hover:underline">Effacer les filtres</a>
@@ -113,7 +118,7 @@
           <span class="text-xs font-semibold uppercase tracking-[0.12em] text-bordeaux">{{ r.get_type_display }}</span>
           <span class="col-start-1 font-titre text-[22px] font-semibold leading-snug text-encre transition group-hover:text-bordeaux sm:col-start-auto">{{ r.titre }}</span>
           <span class="hidden text-sm text-gris sm:block">{{ r.infos }}</span>
-          <span class="col-start-2 row-span-2 row-start-1 grid h-10 w-10 place-items-center rounded-full border border-ligne text-bordeaux transition group-hover:border-bordeaux group-hover:bg-bordeaux group-hover:text-white sm:col-start-auto sm:row-span-1 sm:row-start-auto">
+          <span class="col-start-2 row-span-2 row-start-1 grid h-10 w-10 place-items-center rounded-full border border-ligne text-bordeaux transition group-hover:border-bordeaux group-hover:bg-bordeaux group-hover:text-white sm:col-start-auto sm:row-span-1 sm:row-start-auto" aria-hidden="true">
             {% if r.fichier %}
               ↓
             {% else %}
@@ -130,9 +135,8 @@
     {% endfor %}
   </ul>
 
-  <!-- Pagination -->
   {% if is_paginated %}
-    <div class="mt-10 flex items-center justify-center gap-2 text-sm">
+    <nav class="mt-10 flex items-center justify-center gap-2 text-sm" aria-label="Pagination">
       {% if page_obj.has_previous %}
         <a href="?{% if params_pagination %}{{ params_pagination }}&{% endif %}page={{ page_obj.previous_page_number }}"
            class="mr-2 font-semibold text-bordeaux">← Précédent</a>
@@ -140,7 +144,7 @@
 
       {% for n in paginator.page_range %}
         {% if n == page_obj.number %}
-          <span class="grid h-10 w-10 place-items-center rounded-full bg-bordeaux font-semibold text-white">{{ n }}</span>
+          <span aria-current="page" class="grid h-10 w-10 place-items-center rounded-full bg-bordeaux font-semibold text-white">{{ n }}</span>
         {% else %}
           <a href="?{% if params_pagination %}{{ params_pagination }}&{% endif %}page={{ n }}"
              class="grid h-10 w-10 place-items-center rounded-full border border-ligne text-encre transition hover:border-bordeaux hover:text-bordeaux">{{ n }}</a>
@@ -151,11 +155,11 @@
         <a href="?{% if params_pagination %}{{ params_pagination }}&{% endif %}page={{ page_obj.next_page_number }}"
            class="ml-2 font-semibold text-bordeaux">Suivant →</a>
       {% endif %}
-    </div>
+    </nav>
   {% endif %}
 </section>
 
-<!-- Infolettre -->
+{# --- Inscription à l'infolettre (double confirmation par courriel) ------- #}
 <section class="mx-auto max-w-[1100px] px-6 pb-24">
   <div class="grid items-center gap-8 border-t border-ligne pt-12 lg:grid-cols-2">
     <div>
@@ -163,13 +167,25 @@
       <p class="mt-1 text-[#4A4A48]">Un courriel par mois, désabonnement en un clic.</p>
     </div>
     <div>
-      <form method="post" action="#" class="flex items-center gap-2 rounded-2xl border border-ligne bg-white p-1.5 focus-within:border-bordeaux">
+      <form method="post" action="{% url 'infolettre' %}"
+            class="flex items-center gap-2 rounded-2xl border border-ligne bg-white p-1.5 focus-within:border-bordeaux">
         {% csrf_token %}
-        <input type="email" name="courriel" required placeholder="Votre courriel"
-               class="h-11 flex-1 bg-transparent px-4 text-encre placeholder:text-gray-400 focus:outline-none">
-        <button class="rounded-xl bg-bordeaux px-5 py-3 font-semibold text-white transition hover:bg-bordeaux-fonce">S'inscrire</button>
+        <div class="hidden" aria-hidden="true">
+          <input type="text" name="site_web" tabindex="-1" autocomplete="off">
+        </div>
+        <label for="infolettre-ressources" class="sr-only">Votre courriel</label>
+        <input id="infolettre-ressources" type="email" name="courriel" required autocomplete="email" maxlength="254"
+               placeholder="Votre courriel"
+               class="h-11 min-w-0 flex-1 bg-transparent px-4 text-encre placeholder:text-gray-400 focus:outline-none">
+        <button type="submit" class="rounded-xl bg-bordeaux px-5 py-3 font-semibold text-white transition hover:bg-bordeaux-fonce">
+          S'inscrire
+        </button>
       </form>
-      <p class="mt-2 text-xs text-gris">En vous inscrivant, vous acceptez notre politique de confidentialité.</p>
+      <p class="mt-2 text-xs text-gris">
+        En vous inscrivant, vous acceptez notre
+        <a href="{% url 'page' 'politique-de-confidentialite' %}" class="underline underline-offset-2 hover:text-bordeaux">politique de confidentialité</a>.
+        Un courriel de confirmation vous sera envoyé.
+      </p>
     </div>
   </div>
 </section>
