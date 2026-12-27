@@ -2,17 +2,12 @@
 
 {% block content %}
 
-<!-- ============ HERO ============ -->
+<!--  HERO  -->
 <section class="relative overflow-hidden">
   <div class="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-bordeaux/10 blur-3xl"></div>
   <div class="pointer-events-none absolute -left-24 top-32 h-72 w-72 rounded-full bg-[#E9C9D4]/40 blur-3xl"></div>
 
   <div class="relative mx-auto max-w-[1440px] px-6 pb-14 pt-16 lg:px-24">
-    <p class="text-[13.5px] text-gris">
-      <a href="{% url 'accueil' %}" class="hover:text-bordeaux">Accueil</a>
-      <span class="mx-1.5 text-gray-300">/</span> Services
-    </p>
-
     <div class="mt-8 text-center">
       <span class="inline-flex items-center gap-2 rounded-full border border-bordeaux/15 bg-white/70 px-4 py-1.5 text-[12.5px] font-semibold uppercase tracking-[0.14em] text-bordeaux backdrop-blur">
         <span class="h-1.5 w-1.5 rounded-full bg-bordeaux"></span> Nos services
@@ -54,7 +49,7 @@
   </div>
 </section>
 
-<!-- ============ NAVIGATION RAPIDE ============ -->
+<!-- -------------------- NAVIGATION --------------- -->
 {% if categories|length > 1 %}
 <div class="mx-auto max-w-[1440px] px-6 lg:px-24">
   <div class="flex gap-2 overflow-x-auto border-y border-ligne py-4">
@@ -67,12 +62,12 @@
 </div>
 {% endif %}
 
-<!-- ============ CATÉGORIES ET SERVICES ============ -->
+<!-- CATÉGORIES ET SERVICES  -->
 <section class="mx-auto max-w-[1440px] px-6 pb-8 lg:px-24">
   {% for categorie in categories %}
     <div id="{{ categorie.slug }}" class="grid scroll-mt-28 gap-10 border-b border-ligne py-14 last:border-b-0 lg:grid-cols-[320px_1fr]">
 
-      <!-- Titre de catégorie (collant) -->
+      <!-- Titre de catégorie -->
       <div class="lg:sticky lg:top-28 lg:self-start">
         <span class="grid h-12 w-12 place-items-center rounded-xl bg-bordeaux-pale font-titre text-xl font-bold text-bordeaux">{{ forloop.counter }}</span>
         <h2 class="mt-5 font-titre text-[32px] font-semibold leading-tight">{{ categorie.nom }}</h2>
@@ -130,7 +125,6 @@
   {% endfor %}
 </section>
 
-<!-- ============ APPEL À L'ACTION ============ -->
 <section class="mx-auto max-w-[1440px] px-6 pb-24 pt-8 lg:px-24">
   <div class="relative overflow-hidden rounded-3xl bg-[#2B1A20] px-8 py-16 text-center lg:px-16">
     <div class="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-bordeaux/60 blur-3xl"></div>
