@@ -197,7 +197,7 @@
 </section>
 
 {# Affiche le nom du fichier sélectionné dans la zone de dépôt #}
-<script>
+<script nonce="{{ csp_nonce }}">
   (function () {
     var champ = document.getElementById("{{ form.fichier.id_for_label }}");
     var texte = document.getElementById("nom-fichier");

@@ -220,7 +220,7 @@
   </section>
 </form>
 
-<script>
+<script nonce="{{ csp_nonce }}">
   document.querySelectorAll('input[name="creneau"]').forEach(function (radio) {
     radio.addEventListener("change", function () {
       document.getElementById("texte-confirmer").textContent = "Confirmer le " + radio.dataset.libelle;

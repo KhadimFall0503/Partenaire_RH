@@ -1,10 +1,12 @@
 import calendar
 import logging
+import time
 from datetime import datetime, timedelta
 from decimal import Decimal
 
 import stripe
 from django.conf import settings
+from django.core.cache import cache
 from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
 from django.db.models import Count, F, Prefetch, Q
@@ -139,6 +141,44 @@ def envoyer_courriel(objet, message, destinataires, reference):
         )
     except Exception:
         logger.exception("Échec de l'envoi du courriel pour %s", reference)
+
+
+def url_absolue(chemin):
+    """Lien complet construit avec SITE_URL, jamais avec l'en-tête Host envoyé par le visiteur."""
+    return f"{settings.SITE_URL}{chemin}"
+
+
+def compter_tentative(request, nom, limite, fenetre=60 * 60):
+    """Compte une tentative par adresse IP. Retourne False si la limite est atteinte."""
+    ip = request.META.get("REMOTE_ADDR", "inconnue")
+    cle = f"limite:{nom}:{ip}"
+    maintenant = time.time()
+    compte, debut = cache.get(cle, (0, maintenant))
+    if compte >= limite:
+        return False
+    restant = max(1, int(fenetre - (maintenant - debut)))
+    cache.set(cle, (compte + 1, debut), restant)
+    return True
+
+
+class LimiteEnvoisMixin:
+    """Limite le nombre d'envois d'un formulaire par adresse IP, pour éviter l'abus des courriels."""
+
+    limite_envois = 5
+    fenetre_envois = 60 * 60
+    nom_limite = "formulaire"
+    message_limite = (
+        "Vous avez envoyé plusieurs demandes récemment. "
+        "Veuillez réessayer plus tard ou nous joindre par téléphone."
+    )
+
+    def post(self, request, *args, **kwargs):
+        if not compter_tentative(request, self.nom_limite, self.limite_envois, self.fenetre_envois):
+            self.object = None
+            form = self.get_form()
+            form.add_error(None, self.message_limite)
+            return self.form_invalid(form)
+        return super().post(request, *args, **kwargs)
 
 
 # =============================================================================
@@ -361,7 +401,8 @@ class PageView(DetailView):
 # Contact
 # =============================================================================
 
-class ContactView(CreateView):
+class ContactView(LimiteEnvoisMixin, CreateView):
+    nom_limite = "contact"
     model = DemandeContact
     form_class = DemandeContactForm
     template_name = "pages/contact.html"
@@ -415,7 +456,8 @@ class ContactMerciView(TemplateView):
 # Consultation gratuite
 # =============================================================================
 
-class ConsultationView(CreateView):
+class ConsultationView(LimiteEnvoisMixin, CreateView):
+    nom_limite = "consultation"
     model = RendezVous
     form_class = RendezVousForm
     template_name = "pages/consultation.html"
@@ -512,7 +554,7 @@ class ConsultationView(CreateView):
         return redirect(self.success_url)
 
     def _envoyer_courriels(self, rdv):
-        lien_annulation = self.request.build_absolute_uri(reverse("consultation_annuler", args=[rdv.jeton]))
+        lien_annulation = url_absolue(reverse("consultation_annuler", args=[rdv.jeton]))
         if rdv.mode == RendezVous.Mode.VISIO:
             precision = "Le lien de visioconférence vous sera envoyé avant la rencontre."
         else:
@@ -590,7 +632,8 @@ class AnnulerConsultationView(TemplateView):
 # Diagnostic (non lié sur le site pour l'instant)
 # =============================================================================
 
-class DiagnosticView(CreateView):
+class DiagnosticView(LimiteEnvoisMixin, CreateView):
+    nom_limite = "diagnostic"
     model = Diagnostic
     form_class = DiagnosticForm
     template_name = "pages/diagnostic.html"
@@ -652,7 +695,8 @@ class DiagnosticResultatView(DetailView):
 # Demande de soumission
 # =============================================================================
 
-class SoumissionView(CreateView):
+class SoumissionView(LimiteEnvoisMixin, CreateView):
+    nom_limite = "soumission"
     model = DemandeSoumission
     form_class = DemandeSoumissionForm
     template_name = "pages/soumission.html"
@@ -747,7 +791,8 @@ class SoumissionMerciView(TemplateView):
 # Infolettre (double confirmation)
 # =============================================================================
 
-class InfolettreView(FormView):
+class InfolettreView(LimiteEnvoisMixin, FormView):
+    nom_limite = "infolettre"
     template_name = "pages/infolettre.html"
     form_class = InfolettreForm
     success_url = reverse_lazy("infolettre_merci")
@@ -769,7 +814,7 @@ class InfolettreView(FormView):
             abonne.consentement_le = timezone.now()
             abonne.desabonne_le = None
             abonne.save(update_fields=["consentement_le", "desabonne_le"])
-            lien = self.request.build_absolute_uri(reverse("infolettre_confirmer", args=[abonne.jeton]))
+            lien = url_absolue(reverse("infolettre_confirmer", args=[abonne.jeton]))
             envoyer_courriel(
                 "Confirmez votre inscription à l'infolettre",
                 (
@@ -837,17 +882,18 @@ class InfolettreDesabonnerView(TemplateView):
 # Ventes de ressources (Stripe Checkout)
 # =============================================================================
 
-def url_absolue(chemin):
-    return f"{settings.SITE_URL}{chemin}"
-
-
 class AcheterRessourceView(View):
     http_method_names = ["post"]
+    limite_achats = 10
 
     def post(self, request, slug):
         if not settings.PAIEMENTS_ACTIFS:
             raise Http404
         ressource = get_object_or_404(Ressource, slug=slug, publie=True, est_payante=True, prix__isnull=False)
+
+        # Chaque clic crée une session Stripe : on bloque les robots qui cliquent en boucle
+        if not compter_tentative(request, "achat", self.limite_achats):
+            return redirect(f"{ressource.get_absolute_url()}?paiement=limite")
 
         parametres = {
             "mode": "payment",

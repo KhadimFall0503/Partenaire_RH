@@ -1,4 +1,6 @@
+import zipfile
 from datetime import datetime
+from pathlib import Path
 
 from django import forms
 from django.core.exceptions import ValidationError
@@ -14,6 +16,36 @@ CLASSE_CHAMP = (
 CLASSE_LISTE = " appearance-none pr-10 cursor-pointer"
 
 TAILLE_MAX_FICHIER = 10 * 1024 * 1024
+EXTENSIONS_AUTORISEES = {".pdf", ".doc", ".docx", ".xls", ".xlsx"}
+SIGNATURE_OLE = bytes.fromhex("D0CF11E0A1B11AE1")
+
+
+def contenu_conforme(fichier, extension):
+    """Vérifie le contenu réel du fichier, pas seulement son nom."""
+    fichier.seek(0)
+    entete = fichier.read(1024)
+    fichier.seek(0)
+
+    if extension == ".pdf":
+        return b"%PDF-" in entete
+    if extension in (".doc", ".xls"):
+        return entete.startswith(SIGNATURE_OLE)
+    if not entete.startswith(b"PK\x03\x04"):
+        return False
+
+    try:
+        with zipfile.ZipFile(fichier) as archive:
+            noms = archive.namelist()
+    except (zipfile.BadZipFile, OSError):
+        return False
+    finally:
+        fichier.seek(0)
+
+    dossier = "word/" if extension == ".docx" else "xl/"
+    if "[Content_Types].xml" not in noms or not any(n.startswith(dossier) for n in noms):
+        return False
+    # Refuse les documents qui contiennent des macros
+    return not any(n.lower().endswith("vbaproject.bin") for n in noms)
 
 
 def styliser(formulaire, champs, listes=(), zones_texte=()):
@@ -221,8 +253,21 @@ class DemandeSoumissionForm(AntiSpamMixin, forms.ModelForm):
 
     def clean_fichier(self):
         fichier = self.cleaned_data.get("fichier")
-        if fichier and fichier.size > TAILLE_MAX_FICHIER:
+        if not fichier:
+            return fichier
+
+        extension = Path(fichier.name).suffix.lower()
+        if extension not in EXTENSIONS_AUTORISEES:
+            raise ValidationError("Formats acceptés : PDF, Word (.doc, .docx) ou Excel (.xls, .xlsx).")
+        if fichier.size == 0:
+            raise ValidationError("Le fichier est vide.")
+        if fichier.size > TAILLE_MAX_FICHIER:
             raise ValidationError("Le fichier dépasse 10 Mo.")
+        if not contenu_conforme(fichier, extension):
+            raise ValidationError(
+                "Ce fichier n'est pas un document valide ou contient des macros. "
+                "Enregistrez-le en PDF et réessayez."
+            )
         return fichier
 
     def clean(self):

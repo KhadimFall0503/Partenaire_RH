@@ -1,0 +1,4 @@
+2027-01-01 14:33:43,397 WARNING django.request : Not Found: /favicon.ico
+2027-01-01 14:33:43,399 WARNING django.server : "GET /favicon.ico HTTP/1.1" 404 9776
+2027-01-01 14:34:26,265 WARNING django.request : Not Found: /media/a-propos/bambadev.jpeg
+2027-01-01 14:34:26,266 WARNING django.server : "GET /media/a-propos/bambadev.jpeg HTTP/1.1" 404 10065

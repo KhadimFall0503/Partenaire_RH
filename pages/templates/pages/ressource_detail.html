@@ -72,6 +72,11 @@
             <p class="mt-5 rounded-lg bg-ivoire-fonce px-4 py-3 text-[14px] text-[#3F3F3D]" role="status">Le paiement a été annulé. Aucun montant n'a été prélevé.</p>
           {% elif paiement == "erreur" %}
             <p class="mt-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[14px] text-red-800" role="alert">Le paiement n'a pas pu démarrer. Réessayez dans quelques instants.</p>
+          {% elif paiement == "limite" %}
+            <p class="mt-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[14px] text-red-800" role="alert">
+              Trop de tentatives d'achat en peu de temps. Réessayez dans une heure ou
+              <a href="{% url 'contact' %}" class="font-semibold underline underline-offset-2">écrivez-nous</a>.
+            </p>
           {% endif %}
 
           {% if paiements_actifs %}

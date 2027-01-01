@@ -3,6 +3,7 @@ import os
 from datetime import timedelta
 
 from django.core.exceptions import ImproperlyConfigured
+from django.utils.csp import CSP
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -46,6 +47,33 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
 X_FRAME_OPTIONS = "DENY"
 
+# Déconnexion automatique après 4 heures d'inactivité
+SESSION_COOKIE_AGE = 60 * 60 * 4
+SESSION_SAVE_EVERY_REQUEST = True
+
+# Adresse de l'administration : à remplacer en production par une adresse difficile à deviner
+ADMIN_URL = os.environ.get("DJANGO_ADMIN_URL", "admin/").strip("/") + "/"
+
+# Politique de sécurité du contenu : seuls les scripts du site (ou portant le nonce) s'exécutent
+POLITIQUE_CSP = {
+    "default-src": [CSP.SELF],
+    "script-src": [CSP.SELF, CSP.NONCE],
+    "style-src": [CSP.SELF, CSP.UNSAFE_INLINE, "https://fonts.googleapis.com"],
+    "font-src": [CSP.SELF, "https://fonts.gstatic.com"],
+    "img-src": [CSP.SELF, "data:"],
+    "connect-src": [CSP.SELF],
+    "form-action": [CSP.SELF, "https://checkout.stripe.com"],
+    "frame-ancestors": [CSP.NONE],
+    "base-uri": [CSP.SELF],
+    "object-src": [CSP.NONE],
+}
+
+# En développement, la politique signale les problèmes dans la console sans rien bloquer
+if env_bool("DJANGO_CSP_APPLIQUER", not DEBUG):
+    SECURE_CSP = POLITIQUE_CSP
+else:
+    SECURE_CSP_REPORT_ONLY = POLITIQUE_CSP
+
 
 # =============================================================================
 # Applications
@@ -64,6 +92,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -83,6 +112,7 @@ TEMPLATES = [
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
+                "django.template.context_processors.csp",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "pages.context_processors.parametres",
@@ -110,6 +140,15 @@ DATABASES = {
             "charset": "utf8mb4",
             "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
         },
+    }
+}
+
+# Cache en base de données : sert à la limite d'envois des formulaires
+# (table créée avec « python manage.py createcachetable »)
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "cache_site",
     }
 }
 
@@ -191,6 +230,38 @@ else:
 DEFAULT_FROM_EMAIL = os.environ.get("DJANGO_FROM_EMAIL", "no-reply@localhost")
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 COURRIEL_EQUIPE = os.environ.get("COURRIEL_EQUIPE", "")
+
+
+# =============================================================================
+# Journal des erreurs : logs/site.log (5 fichiers de 2 Mo conservés)
+# =============================================================================
+
+DOSSIER_LOGS = BASE_DIR / "logs"
+DOSSIER_LOGS.mkdir(exist_ok=True)
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "simple": {"format": "{asctime} {levelname} {name} : {message}", "style": "{"},
+    },
+    "handlers": {
+        "console": {"class": "logging.StreamHandler", "formatter": "simple"},
+        "fichier": {
+            "class": "logging.handlers.RotatingFileHandler",
+            "filename": DOSSIER_LOGS / "site.log",
+            "maxBytes": 2 * 1024 * 1024,
+            "backupCount": 5,
+            "encoding": "utf-8",
+            "formatter": "simple",
+        },
+    },
+    "loggers": {
+        "django": {"handlers": ["console", "fichier"], "level": "WARNING"},
+        "pages": {"handlers": ["console", "fichier"], "level": "INFO"},
+        "axes": {"handlers": ["console", "fichier"], "level": "WARNING"},
+    },
+}
 
 
 # =============================================================================

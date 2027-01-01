@@ -61,15 +61,32 @@ def onglets_statut(request, modele):
     return onglets
 
 
+CARACTERES_FORMULE = ("=", "+", "-", "@", "\t", "\r")
+
+
+def cellule_sure(valeur):
+    """Empêche Excel d'exécuter une formule saisie par un visiteur (ex. « =HYPERLINK(...) »)."""
+    if valeur is None:
+        return ""
+    if isinstance(valeur, str) and valeur.startswith(CARACTERES_FORMULE):
+        return "'" + valeur
+    return valeur
+
+
 def reponse_csv(nom_fichier, entetes, lignes):
     """Fichier CSV lisible par Excel (séparateur « ; » et accents conservés)."""
     reponse = HttpResponse(content_type="text/csv; charset=utf-8")
     reponse["Content-Disposition"] = f'attachment; filename="{nom_fichier}"'
+    reponse["Cache-Control"] = "private, no-store"
     reponse.write("\ufeff")
     writer = csv.writer(reponse, delimiter=";")
     writer.writerow(entetes)
-    writer.writerows(lignes)
+    writer.writerows([cellule_sure(valeur) for valeur in ligne] for ligne in lignes)
     return reponse
+
+
+def date_locale(valeur, fmt="%Y-%m-%d %H:%M"):
+    return timezone.localtime(valeur).strftime(fmt) if valeur else ""
 
 
 def apercu_image(fichier, hauteur=120):
@@ -307,7 +324,7 @@ class AchatAdmin(admin.ModelAdmin):
             (
                 [
                     a.numero,
-                    timezone.localtime(a.paye_le).strftime("%Y-%m-%d %H:%M") if a.paye_le else "",
+                    date_locale(a.paye_le),
                     a.ressource.titre, a.nom, a.courriel,
                     f"{a.montant:.2f}".replace(".", ","),
                     f"{a.montant_total:.2f}".replace(".", ",") if a.montant_total is not None else "",
@@ -388,7 +405,7 @@ class DemandeContactAdmin(admin.ModelAdmin):
             "demandes_contact.csv",
             ["Numéro", "Reçue le", "Nom", "Courriel", "Type", "Message", "Statut"],
             (
-                [d.numero, d.cree_le.strftime("%Y-%m-%d %H:%M"), d.nom, d.courriel,
+                [d.numero, date_locale(d.cree_le), d.nom, d.courriel,
                  d.type_organisation, d.description, d.get_statut_display()]
                 for d in queryset
             ),
@@ -628,7 +645,7 @@ class DemandeSoumissionAdmin(admin.ModelAdmin):
              "Provenance", "Statut"],
             (
                 [
-                    d.numero, d.cree_le.strftime("%Y-%m-%d %H:%M"), d.nom, d.organisation, d.courriel,
+                    d.numero, date_locale(d.cree_le), d.nom, d.organisation, d.courriel,
                     d.telephone, d.type_organisation, d.nb_personnes, d.get_secteur_display(),
                     d.service.nom if d.service else "",
                     ", ".join(s.nom for s in d.autres_services.all()),
@@ -683,7 +700,7 @@ class AbonneInfolettreAdmin(admin.ModelAdmin):
             "abonnes_infolettre.csv",
             ["Courriel", "Confirmé le"],
             (
-                [abonne.courriel, abonne.confirme_le.strftime("%Y-%m-%d") if abonne.confirme_le else ""]
+                [abonne.courriel, date_locale(abonne.confirme_le, "%Y-%m-%d")]
                 for abonne in queryset.filter(actif=True)
             ),
         )

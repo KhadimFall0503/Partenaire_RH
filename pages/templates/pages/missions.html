@@ -105,7 +105,7 @@
 </section>
 
 {# Bascule PME / OBNL : l'ancre (#pme ou #obnl) est conservée dans l'adresse #}
-<script>
+<script nonce="{{ csp_nonce }}">
   (function () {
     var onglets = document.querySelectorAll(".onglet");
     var indicateur = document.getElementById("indicateur");
