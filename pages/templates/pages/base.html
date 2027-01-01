@@ -1,40 +1,30 @@
 {% load static %}<!DOCTYPE html>
-<html lang="fr">
+<html lang="fr-CA">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}Partenaire RH et opérations{% endblock %} | Partenaire RH et opérations</title>
+
+  <title>{% block title %}Partenaire RH et opérations{% endblock %}</title>
+  <meta name="description" content="{% block description %}Accompagnement RH et opérationnel pour les PME et OBNL du Québec : ressources humaines, structure et soutien à la direction.{% endblock %}">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            bordeaux: { DEFAULT: '#7A1F3D', fonce: '#5E1730', pale: '#F3E6EA' },
-            ivoire:   { DEFAULT: '#FAF6EE', fonce: '#F2ECE1' },
-            gris:     { DEFAULT: '#5F6368', clair: '#8A8F94' },
-            ligne:    '#E3DCD0',
-            encre:    '#2B2A29',
-          },
-          fontFamily: {
-            titre: ['"Crimson Text"', 'serif'],
-            sans:  ['"DM Sans"', 'sans-serif'],
-          },
-        },
-      },
-    }
-  </script>
+  <link rel="stylesheet" href="{% static 'pages/css/site.css' %}">
+
+  {% block extra_head %}{% endblock %}
 </head>
-<body class="bg-ivoire text-encre font-sans antialiased">
+<body class="bg-ivoire font-sans text-encre antialiased">
+
+  <a href="#contenu"
+     class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-bordeaux focus:px-4 focus:py-2 focus:font-semibold focus:text-white">
+    Aller au contenu
+  </a>
 
   {% include "pages/navbar.html" %}
 
-  <main>
+  <main id="contenu">
     {% block content %}{% endblock %}
   </main>
 
@@ -42,3 +32,4 @@
   {% include "pages/includes/temoins.html" %}
 
 </body>
+</html>

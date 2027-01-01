@@ -4,8 +4,16 @@
 
 {% block content %}
 
+{# Style des boutons radio PME / OBNL : le choix coché prend la couleur bordeaux #}
+<style>
+  .rh-choix input:checked + span { border-color: #7A1F3D; background: #F3E6EA; color: #7A1F3D; font-weight: 600; }
+  .rh-choix input:checked + span .rh-rond { border-width: 5px; border-color: #7A1F3D; }
+  .rh-choix input:focus-visible + span { outline: 3px solid rgba(122, 31, 61, .25); outline-offset: 2px; }
+</style>
+
+{# --- En-tête et onglets Consultation / Message / Soumission --------------- #}
 <section class="relative overflow-hidden">
-  <div class="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-bordeaux/10 blur-3xl"></div>
+  <div class="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-bordeaux/10 blur-3xl" aria-hidden="true"></div>
 
   <div class="relative mx-auto max-w-[1440px] px-6 pb-12 pt-16 text-center lg:px-24">
     <span class="inline-flex items-center gap-2 rounded-full border border-bordeaux/15 bg-white/70 px-4 py-1.5 text-[12.5px] font-semibold uppercase tracking-[0.14em] text-bordeaux">
@@ -15,7 +23,7 @@
     <h1 class="mx-auto mt-6 max-w-3xl font-titre text-5xl font-semibold leading-[1.05] tracking-tight text-encre lg:text-[60px]">
       Parlons de votre <em class="text-bordeaux">organisation</em>
     </h1>
-    <p class="mx-auto mt-5 max-w-[620px] text-lg leading-relaxed text-[#4A4A48]">
+    <p class="mx-auto mt-5 max-w-[620px] text-lg leading-relaxed text-[#3F3F3D]">
       Écrivez-nous : nous vous répondons rapidement.
     </p>
 
@@ -25,66 +33,83 @@
   </div>
 </section>
 
-<section class="mx-auto max-w-[1200px] px-6 pb-24">
-  <div class="grid gap-14 lg:grid-cols-[340px_1fr]">
+<section class="mx-auto max-w-[1100px] px-6 pb-24">
+  <div class="grid gap-14 lg:grid-cols-[300px_1fr]">
 
+    {# --- Colonne d'information ---------------------------------------------- #}
     <aside class="space-y-8 border-t border-encre/80 pt-6">
       <div>
         <p class="text-xs font-semibold uppercase tracking-[0.12em] text-gris">Avant d'écrire</p>
-        <p class="mt-2 leading-relaxed text-[#4A4A48]">
+        <p class="mt-2 text-[16px] leading-relaxed text-[#3F3F3D]">
           Vous connaissez déjà votre besoin ? La
-          <a href="#" class="font-semibold text-bordeaux underline underline-offset-2">demande de soumission</a>
+          <a href="{% url 'soumission' %}" class="font-semibold text-bordeaux underline underline-offset-2">demande de soumission</a>
           est plus rapide.
         </p>
       </div>
       <div>
         <p class="text-xs font-semibold uppercase tracking-[0.12em] text-gris">Région desservie</p>
-        <p class="mt-2 font-semibold text-encre">Tout le Québec</p>
+        <p class="mt-2 font-semibold text-encre">{{ parametres.region|default:"Tout le Québec" }}</p>
       </div>
       <div>
         <p class="text-xs font-semibold uppercase tracking-[0.12em] text-gris">Clientèles</p>
         <p class="mt-2 font-semibold text-encre">PME et OBNL</p>
       </div>
-      <p class="flex items-start gap-2 text-sm text-gris">
-        <svg class="h-5 w-5 shrink-0 text-bordeaux" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+      <p class="flex items-start gap-2 text-[14.5px] leading-relaxed text-gris">
+        <svg class="h-5 w-5 shrink-0 text-bordeaux" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/>
         </svg>
-        Vos renseignements sont protégés conformément à la Loi 25.
+        Vos renseignements sont utilisés uniquement pour répondre à votre demande.
       </p>
     </aside>
 
+    {# --- Formulaire court : nom, courriel, type d'organisation, message ----- #}
     <form method="post" novalidate class="rounded-2xl border border-ligne bg-white p-6 sm:p-8 lg:p-10">
       {% csrf_token %}
 
       {% if form.errors %}
-        <div class="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <div class="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
           Veuillez corriger les champs indiqués ci-dessous.
         </div>
       {% endif %}
 
+      {# Anti-spam : champ invisible pour les humains #}
       <div class="hidden" aria-hidden="true">
         <input type="text" name="site_web" tabindex="-1" autocomplete="off">
       </div>
 
       <div class="grid gap-4 sm:grid-cols-2">
         {% include "pages/includes/champ.html" with champ=form.nom %}
-        {% include "pages/includes/champ.html" with champ=form.organisation %}
         {% include "pages/includes/champ.html" with champ=form.courriel %}
-        {% include "pages/includes/champ.html" with champ=form.telephone %}
-        {% include "pages/includes/champ.html" with champ=form.type_organisation %}
-        {% include "pages/includes/champ.html" with champ=form.secteur %}
-        {% include "pages/includes/champ.html" with champ=form.taille %}
-        {% include "pages/includes/champ.html" with champ=form.moyen_communication %}
-        {% include "pages/includes/champ.html" with champ=form.objet pleine=True %}
-        {% include "pages/includes/champ.html" with champ=form.description pleine=True %}
       </div>
 
-      <label class="mt-6 flex cursor-pointer items-start gap-3 text-[14px] leading-relaxed text-[#4A4A48]">
+      <fieldset class="mt-5">
+        <legend class="text-[13.5px] font-semibold text-encre">Type d'organisation <span class="text-bordeaux">*</span></legend>
+        <div class="mt-2 grid grid-cols-2 gap-2.5">
+          {% for radio in form.type_organisation %}
+            <label class="rh-choix cursor-pointer">
+              {{ radio.tag }}
+              <span class="flex items-center gap-3 rounded-xl border border-[#D6CFC3] bg-white px-4 py-3.5 text-[15px] text-encre transition hover:border-bordeaux">
+                <span class="rh-rond h-[18px] w-[18px] shrink-0 rounded-full border-2 border-gray-300 bg-white"></span>
+                {{ radio.choice_label }}
+              </span>
+            </label>
+          {% endfor %}
+        </div>
+        {% for erreur in form.type_organisation.errors %}
+          <p class="mt-2 text-[13px] font-medium text-red-700">{{ erreur }}</p>
+        {% endfor %}
+      </fieldset>
+
+      <div class="mt-5 grid">
+        {% include "pages/includes/champ.html" with champ=form.description %}
+      </div>
+
+      <label class="mt-6 flex cursor-pointer items-start gap-3 text-[14.5px] leading-relaxed text-[#3F3F3D]">
         <input type="checkbox" name="consentement" {% if form.consentement.value %}checked{% endif %}
                class="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded-md border-[#D6CFC3] accent-bordeaux">
         <span>
           J'accepte que Partenaire RH et opérations utilise ces renseignements pour répondre à ma demande,
-          selon la <a href="#" class="underline underline-offset-2">politique de confidentialité</a>.
+          selon la <a href="{% url 'page' 'politique-de-confidentialite' %}" class="underline underline-offset-2">politique de confidentialité</a>.
           <span class="text-bordeaux">*</span>
         </span>
       </label>
@@ -93,11 +118,11 @@
       {% endfor %}
 
       <div class="mt-8 flex flex-wrap items-center justify-between gap-4">
-        <span class="text-xs text-gris">Accusé de réception envoyé par courriel.</span>
+        <span class="text-[13px] text-gris">Accusé de réception envoyé par courriel.</span>
         <button type="submit"
                 class="group inline-flex items-center gap-2 rounded-lg bg-bordeaux px-7 py-3.5 font-semibold text-white transition hover:bg-bordeaux-fonce">
-          Envoyer ma demande
-          <svg class="h-4 w-4 transition group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          Envoyer mon message
+          <svg class="h-4 w-4 transition group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/>
           </svg>
         </button>

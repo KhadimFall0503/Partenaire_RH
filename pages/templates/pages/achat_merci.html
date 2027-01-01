@@ -1,0 +1,62 @@
+{% extends "pages/base.html" %}
+
+{% block title %}Merci pour votre achat | Partenaire RH et opérations{% endblock %}
+
+{% block extra_head %}
+  {% if achat and achat.statut == "en_attente" %}<meta http-equiv="refresh" content="5">{% endif %}
+  <meta name="robots" content="noindex">
+{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-[640px] px-6 pb-24 pt-20 text-center">
+
+  {% if achat and achat.statut == "paye" %}
+    <span class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-bordeaux text-white shadow-lg" aria-hidden="true">
+      <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"/></svg>
+    </span>
+    <h1 class="mt-8 font-titre text-[44px] font-semibold leading-[1.1] text-encre">Merci pour votre achat</h1>
+    <p class="mx-auto mt-5 max-w-[500px] text-lg leading-relaxed text-[#3F3F3D]">
+      Votre paiement est confirmé. Le lien de téléchargement a été envoyé à
+      <strong class="text-encre">{{ achat.courriel }}</strong>.
+    </p>
+
+    <dl class="mx-auto mt-10 max-w-md border-y border-ligne text-left">
+      <div class="flex justify-between gap-6 border-b border-ligne px-2 py-4">
+        <dt class="text-gris">Commande</dt><dd class="font-semibold text-encre">{{ achat.numero }}</dd>
+      </div>
+      <div class="flex justify-between gap-6 border-b border-ligne px-2 py-4">
+        <dt class="text-gris">Ressource</dt><dd class="text-right font-semibold text-encre">{{ achat.ressource.titre }}</dd>
+      </div>
+      <div class="flex justify-between gap-6 px-2 py-4">
+        <dt class="text-gris">Montant payé</dt><dd class="font-semibold text-encre">{{ achat.afficher_montant }}</dd>
+      </div>
+    </dl>
+
+    <a href="{{ achat.get_lien_telechargement }}"
+       class="mt-10 inline-flex items-center gap-2 rounded-lg bg-bordeaux px-7 py-3.5 font-semibold text-white transition hover:bg-bordeaux-fonce">
+      Télécharger maintenant
+      <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>
+    </a>
+    <p class="mt-4 text-[13.5px] text-gris">Lien valide 7 jours, pour 5 téléchargements. Votre reçu vous est envoyé par Stripe.</p>
+
+  {% elif achat and achat.statut == "en_attente" %}
+    <span class="mx-auto block h-12 w-12 animate-spin rounded-full border-4 border-bordeaux-pale border-t-bordeaux" aria-hidden="true"></span>
+    <h1 class="mt-8 font-titre text-[40px] font-semibold leading-[1.1] text-encre">Confirmation du paiement…</h1>
+    <p class="mx-auto mt-5 max-w-[480px] text-lg leading-relaxed text-[#3F3F3D]" role="status">
+      Nous attendons la confirmation de Stripe. Cette page se met à jour toute seule.
+      Vous recevrez aussi votre lien par courriel.
+    </p>
+
+  {% else %}
+    <h1 class="font-titre text-[40px] font-semibold leading-[1.1] text-encre">Commande introuvable</h1>
+    <p class="mx-auto mt-5 max-w-[480px] text-lg leading-relaxed text-[#3F3F3D]">
+      Si vous avez effectué un paiement, votre lien de téléchargement vous a été envoyé par courriel.
+    </p>
+    <div class="mt-9 flex flex-wrap justify-center gap-3">
+      <a href="{% url 'ressources' %}" class="rounded-lg bg-bordeaux px-7 py-3.5 font-semibold text-white transition hover:bg-bordeaux-fonce">Voir les ressources</a>
+      <a href="{% url 'contact' %}" class="rounded-lg border-[1.5px] border-bordeaux px-7 py-3.5 font-semibold text-bordeaux transition hover:bg-bordeaux-pale">Nous écrire</a>
+    </div>
+  {% endif %}
+
+</section>
+{% endblock %}

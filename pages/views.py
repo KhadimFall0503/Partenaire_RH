@@ -1,14 +1,21 @@
 import calendar
 import logging
 from datetime import datetime, timedelta
+from decimal import Decimal
 
+import stripe
 from django.conf import settings
 from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
-from django.db.models import Count, Prefetch, Q
-from django.shortcuts import get_object_or_404, redirect
+from django.db.models import Count, F, Prefetch, Q
+from django.http import FileResponse, Http404, HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
+from django.utils.decorators import method_decorator
+from django.utils.text import slugify
+from django.views import View
+from django.views.decorators.csrf import csrf_exempt
 from django.views.generic import CreateView, DetailView, FormView, ListView, TemplateView
 
 from .dates_fr import date_fr, heure_fr, mois_fr
@@ -22,6 +29,7 @@ from .forms import (
 )
 from .models import (
     AbonneInfolettre,
+    Achat,
     CategorieRessource,
     CategorieService,
     Clientele,
@@ -58,8 +66,8 @@ FAQ_FORFAITS = [
     (
         "Quelle est la différence entre un projet et l'accompagnement mensuel ?",
         "Un projet répond à un besoin précis, avec un début, une fin et des livrables définis. "
-        "L'accompagnement mensuel vous donne un partenaire RH régulier, de 5 à 15 heures par mois, "
-        "pour les suivis courants et les nouveaux besoins.",
+        "L'accompagnement mensuel vous donne un partenaire RH régulier, d'environ 5, 10 ou 15 heures "
+        "par mois, pour les suivis courants et les nouveaux besoins.",
     ),
     (
         "Vos services s'adressent-ils aux OBNL ?",
@@ -67,9 +75,44 @@ FAQ_FORFAITS = [
         "le suivi des exigences des bailleurs de fonds et la gouvernance.",
     ),
     (
-        "Comment fonctionne la consultation gratuite ?",
-        "Vous choisissez un moment en ligne. Nous échangeons 30 minutes en visioconférence ou par "
-        "téléphone pour comprendre votre besoin, sans engagement.",
+        "Que comprend la consultation gratuite ?",
+        "Une rencontre de 30 minutes, en visioconférence ou par téléphone, pour comprendre votre besoin, "
+        "vous donner une première orientation et vous présenter notre démarche. Elle est sans engagement. "
+        "L'analyse détaillée et la réalisation des travaux font ensuite l'objet d'une proposition.",
+    ),
+    (
+        "Mes renseignements restent-ils confidentiels ?",
+        "Oui. Les renseignements que vous nous confiez, ainsi que ceux de vos employés, sont traités de "
+        "façon confidentielle et utilisés uniquement pour réaliser votre mandat. Les détails figurent dans "
+        "notre politique de confidentialité.",
+    ),
+    (
+        "Vos services remplacent-ils un avis juridique ?",
+        "Non. Nous vous accompagnons dans la gestion et la structuration de vos ressources humaines et de "
+        "vos opérations, mais nos services ne remplacent pas un avis juridique. Lorsque votre situation le "
+        "demande, nous vous recommandons de consulter un avocat ou un autre professionnel habilité.",
+    ),
+]
+
+CONDITIONS_FORFAITS = [
+    (
+        "Heures non utilisées",
+        "Le forfait est facturé selon le nombre d'heures prévu. Si le travail demande moins de temps, "
+        "les heures non utilisées sont conservées en banque à votre nom.",
+    ),
+    (
+        "Heures supplémentaires",
+        "Les heures qui dépassent le forfait sont facturées séparément, selon les modalités de votre entente.",
+    ),
+    (
+        "Modification du forfait",
+        "Une fois l'entente signée et en vigueur, le forfait ne peut pas être modifié en cours de contrat.",
+    ),
+    (
+        "Délai de réponse et suivi",
+        "Chaque forfait comprend un délai de réponse garanti pour la remise des livrables, précisé dans "
+        "votre entente. Des rencontres de suivi permettent de confirmer certains points et de faire le "
+        "point sur l'avancement des dossiers.",
     ),
 ]
 
@@ -84,7 +127,9 @@ def sujet(texte):
 
 
 def envoyer_courriel(objet, message, destinataires, reference):
-    # Une panne d'envoi ne doit jamais bloquer l'enregistrement d'une demande
+    destinataires = [d for d in destinataires if d]
+    if not destinataires:
+        return
     try:
         send_mail(
             subject=sujet(objet),
@@ -96,14 +141,21 @@ def envoyer_courriel(objet, message, destinataires, reference):
         logger.exception("Échec de l'envoi du courriel pour %s", reference)
 
 
+# =============================================================================
+# Pages de contenu
+# =============================================================================
+
 class AccueilView(TemplateView):
     template_name = "pages/accueil.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["categories"] = CategorieService.objects.filter(actif=True)
-        context["types_forfaits"] = TypeForfait.objects.all()
+        context["categories"] = CategorieService.objects.filter(actif=True)[:3]
         return context
+
+
+class AProposView(TemplateView):
+    template_name = "pages/a_propos.html"
 
 
 class ServicesView(ListView):
@@ -124,16 +176,25 @@ class ServicesView(ListView):
 
     def get_queryset(self):
         services = self.get_services()
-        return (
+        self.toutes_categories = (
             CategorieService.objects.filter(actif=True, services__in=services)
             .distinct()
             .prefetch_related(Prefetch("services", queryset=services, to_attr="services_filtres"))
         )
+        self.categorie_active = self.request.GET.get("categorie", "")[:60]
+        if self.categorie_active:
+            return self.toutes_categories.filter(slug=self.categorie_active)
+        return self.toutes_categories
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        q = self.request.GET.get("q", "").strip()[:100]
         context["clientele"] = self.request.GET.get("clientele", "")
-        context["q"] = self.request.GET.get("q", "").strip()[:100]
+        context["q"] = q
+        context["categorie_active"] = self.categorie_active
+        context["toutes_categories"] = self.toutes_categories
+        # Sans catégorie choisie ni recherche : grille des catégories avec images
+        context["vue_cartes"] = not (self.categorie_active or q)
         return context
 
 
@@ -200,6 +261,7 @@ class ForfaitsView(TemplateView):
             "comparaison": comparaison,
             "autres_types": [t for t in types if t != selection],
             "intervention": self._intervention(selection),
+            "conditions": CONDITIONS_FORFAITS,
             "faq": FAQ_FORFAITS,
         })
         return context
@@ -229,6 +291,7 @@ class RessourcesView(ListView):
         self.q = self.request.GET.get("q", "").strip()[:100]
         self.filtre = bool(self.categorie_active or self.q)
 
+        # Sans filtre, la ressource la plus récente passe « À la une » et sort de la liste
         queryset = base
         self.a_la_une = None
         if not self.filtre:
@@ -276,6 +339,8 @@ class RessourceDetailView(DetailView):
         context["a_lire_aussi"] = (
             Ressource.objects.filter(publie=True, categorie=ressource.categorie).exclude(pk=ressource.pk)[:3]
         )
+        context["paiements_actifs"] = settings.PAIEMENTS_ACTIFS
+        context["paiement"] = self.request.GET.get("paiement", "")[:20]
         return context
 
 
@@ -292,6 +357,10 @@ class PageView(DetailView):
         return context
 
 
+# =============================================================================
+# Contact
+# =============================================================================
+
 class ContactView(CreateView):
     model = DemandeContact
     form_class = DemandeContactForm
@@ -299,7 +368,6 @@ class ContactView(CreateView):
     success_url = reverse_lazy("contact_merci")
 
     def form_valid(self, form):
-        # Robot détecté : on simule un succès sans rien enregistrer
         if form.est_spam():
             return redirect(self.success_url)
 
@@ -312,8 +380,7 @@ class ContactView(CreateView):
             f"Nous avons bien reçu votre message ({demande.numero})",
             (
                 f"Bonjour {demande.nom},\n\n"
-                f"Merci d'avoir écrit à {SIGNATURE}. "
-                f"Nous avons bien reçu votre message « {demande.objet} » "
+                f"Merci d'avoir écrit à {SIGNATURE}. Nous avons bien reçu votre message "
                 "et nous vous répondrons rapidement.\n\n"
                 f"Numéro de votre demande : {demande.numero}\n\n"
                 f"{SIGNATURE}"
@@ -322,11 +389,11 @@ class ContactView(CreateView):
             demande.numero,
         )
         envoyer_courriel(
-            f"Nouveau message : {demande.organisation} ({demande.numero})",
+            f"Nouveau message : {demande.nom} ({demande.numero})",
             (
-                f"{demande.nom} · {demande.courriel} · {demande.telephone or 'pas de téléphone'}\n"
-                f"{demande.organisation} ({demande.type_organisation})\n\n"
-                f"Objet : {demande.objet}\n\n{demande.description}"
+                f"{demande.nom} · {demande.courriel}\n"
+                f"Type d'organisation : {demande.get_type_organisation_display()}\n\n"
+                f"{demande.description}"
             ),
             [courriel_equipe()],
             demande.numero,
@@ -343,6 +410,10 @@ class ContactMerciView(TemplateView):
         context["demande"] = DemandeContact.objects.filter(pk=pk).first() if pk else None
         return context
 
+
+# =============================================================================
+# Consultation gratuite
+# =============================================================================
 
 class ConsultationView(CreateView):
     model = RendezVous
@@ -515,6 +586,10 @@ class AnnulerConsultationView(TemplateView):
         return context
 
 
+# =============================================================================
+# Diagnostic (non lié sur le site pour l'instant)
+# =============================================================================
+
 class DiagnosticView(CreateView):
     model = Diagnostic
     form_class = DiagnosticForm
@@ -573,6 +648,10 @@ class DiagnosticResultatView(DetailView):
         return context
 
 
+# =============================================================================
+# Demande de soumission
+# =============================================================================
+
 class SoumissionView(CreateView):
     model = DemandeSoumission
     form_class = DemandeSoumissionForm
@@ -602,10 +681,11 @@ class SoumissionView(CreateView):
         demande.consentement_le = timezone.now()
         fichier = form.cleaned_data.get("fichier")
         if fichier:
-            # Le fichier est renommé sur le disque : on conserve le nom d'origine
             demande.nom_fichier = fichier.name[:255]
+
         with transaction.atomic():
             demande.save()
+            form.save_m2m()
             HistoriqueSoumission.objects.create(soumission=demande, statut=demande.statut)
 
         self.request.session["soumission_id"] = demande.pk
@@ -614,6 +694,8 @@ class SoumissionView(CreateView):
 
     def _envoyer_courriels(self, demande):
         service = demande.service.nom if demande.service else "Non précisé"
+        autres = ", ".join(s.nom for s in demande.autres_services.all()) or "aucun"
+
         envoyer_courriel(
             f"Nous avons bien reçu votre demande de soumission ({demande.numero})",
             (
@@ -632,11 +714,15 @@ class SoumissionView(CreateView):
             f"Nouvelle soumission : {demande.organisation} ({demande.numero})",
             (
                 f"{demande.nom} · {demande.courriel} · {demande.telephone}\n"
-                f"{demande.organisation} ({demande.type_organisation}, {demande.nb_personnes} personnes)\n\n"
+                f"{demande.organisation} ({demande.type_organisation}, {demande.nb_personnes} personnes)\n"
+                f"Secteur : {demande.get_secteur_display() or 'non précisé'}\n\n"
                 f"Service : {service}\n"
+                f"Autres services : {autres}\n"
                 f"Intervention : {demande.get_intervention_display()}\n"
+                f"Urgence : {demande.get_urgence_display()}\n"
                 f"Échéancier : {demande.echeancier or 'non précisé'}\n"
                 f"Budget : {demande.get_budget_display() or 'non précisé'}\n"
+                f"Provenance : {demande.get_provenance_display() or 'non précisée'}\n"
                 f"Pièce jointe : {demande.nom_fichier or 'aucune'}\n\n"
                 f"{demande.description}"
             ),
@@ -656,6 +742,10 @@ class SoumissionMerciView(TemplateView):
         )
         return context
 
+
+# =============================================================================
+# Infolettre (double confirmation)
+# =============================================================================
 
 class InfolettreView(FormView):
     template_name = "pages/infolettre.html"
@@ -741,3 +831,178 @@ class InfolettreDesabonnerView(TemplateView):
         context = super().get_context_data(**kwargs)
         context["abonne"] = self.abonne
         return context
+
+
+# =============================================================================
+# Ventes de ressources (Stripe Checkout)
+# =============================================================================
+
+def url_absolue(chemin):
+    return f"{settings.SITE_URL}{chemin}"
+
+
+class AcheterRessourceView(View):
+    http_method_names = ["post"]
+
+    def post(self, request, slug):
+        if not settings.PAIEMENTS_ACTIFS:
+            raise Http404
+        ressource = get_object_or_404(Ressource, slug=slug, publie=True, est_payante=True, prix__isnull=False)
+
+        parametres = {
+            "mode": "payment",
+            "locale": "fr-CA",
+            "line_items": [{
+                "quantity": 1,
+                "price_data": {
+                    "currency": settings.STRIPE_DEVISE,
+                    "unit_amount": ressource.prix_en_cents,
+                    "product_data": {"name": ressource.titre[:250]},
+                },
+            }],
+            "success_url": url_absolue(reverse("achat_merci")) + "?session_id={CHECKOUT_SESSION_ID}",
+            "cancel_url": url_absolue(ressource.get_absolute_url()) + "?paiement=annule",
+            "metadata": {"ressource_id": str(ressource.pk)},
+        }
+        if settings.STRIPE_TAXES_AUTO:
+            parametres["automatic_tax"] = {"enabled": True}
+            parametres["billing_address_collection"] = "required"
+
+        try:
+            session = stripe.checkout.Session.create(api_key=settings.STRIPE_SECRET_KEY, **parametres)
+        except stripe.StripeError:
+            logger.exception("Création de la session Stripe impossible pour la ressource %s", ressource.pk)
+            return redirect(f"{ressource.get_absolute_url()}?paiement=erreur")
+
+        Achat.objects.create(
+            ressource=ressource,
+            montant=ressource.prix,
+            devise=settings.STRIPE_DEVISE,
+            stripe_session=session.id,
+        )
+        return redirect(session.url)
+
+
+class AchatMerciView(TemplateView):
+    template_name = "pages/achat_merci.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        session_id = self.request.GET.get("session_id", "")[:255]
+        context["achat"] = (
+            Achat.objects.select_related("ressource").filter(stripe_session=session_id).first()
+            if session_id else None
+        )
+        return context
+
+
+@method_decorator(csrf_exempt, name="dispatch")
+class StripeWebhookView(View):
+    """Seule source de vérité du paiement : la signature Stripe est vérifiée à chaque appel."""
+
+    http_method_names = ["post"]
+
+    def post(self, request):
+        if not settings.PAIEMENTS_ACTIFS:
+            raise Http404
+        try:
+            evenement = stripe.Webhook.construct_event(
+                request.body,
+                request.META.get("HTTP_STRIPE_SIGNATURE", ""),
+                settings.STRIPE_WEBHOOK_SECRET,
+            )
+        except (ValueError, stripe.SignatureVerificationError):
+            return HttpResponse(status=400)
+
+        type_evenement = evenement["type"]
+        objet = evenement["data"]["object"]
+
+        if type_evenement in ("checkout.session.completed", "checkout.session.async_payment_succeeded"):
+            if objet.get("payment_status") == "paid":
+                self._confirmer(objet)
+        elif type_evenement in ("checkout.session.expired", "checkout.session.async_payment_failed"):
+            Achat.objects.filter(stripe_session=objet["id"], statut=Achat.Statut.EN_ATTENTE).update(
+                statut=Achat.Statut.ECHOUE
+            )
+        elif type_evenement == "charge.refunded" and objet.get("refunded"):
+            Achat.objects.filter(stripe_paiement=objet.get("payment_intent") or "").update(
+                statut=Achat.Statut.REMBOURSE
+            )
+
+        return HttpResponse(status=200)
+
+    def _confirmer(self, session):
+        details = session.get("customer_details") or {}
+        with transaction.atomic():
+            achat = (
+                Achat.objects.select_for_update().select_related("ressource")
+                .filter(stripe_session=session["id"]).first()
+            )
+            # Stripe peut envoyer le même événement plusieurs fois
+            if achat is None or achat.statut == Achat.Statut.PAYE:
+                return
+            achat.marquer_paye(
+                courriel=details.get("email") or "",
+                nom=details.get("name") or "",
+                montant_total=Decimal(session.get("amount_total") or 0) / 100,
+                paiement=session.get("payment_intent") or "",
+            )
+            transaction.on_commit(lambda: self._envoyer_courriels(achat))
+
+    @staticmethod
+    def _envoyer_courriels(achat):
+        lien = url_absolue(achat.get_lien_telechargement())
+        echeance = date_fr(timezone.localtime(achat.expire_le).date(), avec_jour=False)
+        salutation = f"Bonjour {achat.nom}," if achat.nom else "Bonjour,"
+
+        envoyer_courriel(
+            f"Votre achat : {achat.ressource.titre} ({achat.numero})",
+            (
+                f"{salutation}\n\n"
+                f"Merci pour votre achat. Voici votre lien de téléchargement :\n{lien}\n\n"
+                f"Ce lien est personnel. Il est valide jusqu'au {echeance}, "
+                f"pour {Achat.TELECHARGEMENTS_MAX} téléchargements.\n\n"
+                f"Numéro de commande : {achat.numero}\n"
+                f"Montant payé : {achat.afficher_montant()}\n"
+                "Votre reçu vous est envoyé séparément par Stripe.\n\n"
+                f"{SIGNATURE}"
+            ),
+            [achat.courriel],
+            achat.numero,
+        )
+        envoyer_courriel(
+            f"Nouvelle vente : {achat.ressource.titre} ({achat.numero})",
+            (
+                f"{achat.nom or 'Client'} · {achat.courriel}\n"
+                f"Ressource : {achat.ressource.titre}\n"
+                f"Montant payé : {achat.afficher_montant()}"
+            ),
+            [courriel_equipe()],
+            achat.numero,
+        )
+
+
+class TelechargerAchatView(View):
+    http_method_names = ["get"]
+
+    def get(self, request, jeton):
+        achat = get_object_or_404(Achat.objects.select_related("ressource"), jeton=jeton)
+        fichier = achat.ressource.fichier_vendu
+
+        # Incrément atomique : deux clics simultanés ne dépassent pas la limite
+        autorise = achat.lien_valide and fichier and Achat.objects.filter(
+            pk=achat.pk, telechargements__lt=Achat.TELECHARGEMENTS_MAX
+        ).update(telechargements=F("telechargements") + 1)
+
+        if not autorise:
+            return render(request, "pages/achat_expire.html", {"achat": achat}, status=410)
+
+        extension = fichier.name.rsplit(".", 1)[-1].lower()
+        reponse = FileResponse(
+            fichier.open("rb"),
+            as_attachment=True,
+            filename=f"{slugify(achat.ressource.titre)[:80] or 'ressource'}.{extension}",
+        )
+        reponse["Cache-Control"] = "private, no-store"
+        reponse["X-Robots-Tag"] = "noindex"
+        return reponse

@@ -1,0 +1,29 @@
+{% extends "pages/base.html" %}
+
+{% block title %}Lien expiré | Partenaire RH et opérations{% endblock %}
+
+{% block extra_head %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-[620px] px-6 pb-24 pt-20 text-center">
+  <span class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-ivoire-fonce text-encre" aria-hidden="true">
+    <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
+  </span>
+  <h1 class="mt-8 font-titre text-[40px] font-semibold leading-[1.1] text-encre">Ce lien n'est plus valide</h1>
+  <p class="mx-auto mt-5 max-w-[500px] text-lg leading-relaxed text-[#3F3F3D]">
+    {% if achat.statut == "rembourse" %}
+      Cette commande a été remboursée.
+    {% elif achat.statut != "paye" %}
+      Le paiement de cette commande n'a pas été confirmé.
+    {% else %}
+      Le lien a expiré ou le nombre maximal de téléchargements est atteint.
+    {% endif %}
+    Écrivez-nous en indiquant votre numéro de commande, <strong class="text-encre">{{ achat.numero }}</strong>,
+    et nous vous enverrons un nouveau lien.
+  </p>
+  <a href="{% url 'contact' %}"
+     class="mt-9 inline-flex rounded-lg bg-bordeaux px-7 py-3.5 font-semibold text-white transition hover:bg-bordeaux-fonce">
+    Nous écrire
+  </a>
+</section>
+{% endblock %}

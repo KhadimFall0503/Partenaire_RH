@@ -1,35 +1,39 @@
 {% extends "pages/base.html" %}
 
+{% block title %}Vos défis | Partenaire RH et opérations{% endblock %}
+{% block description %}Recrutement, structure, conflits, gouvernance : trouvez la situation qui ressemble à celle de votre PME ou de votre OBNL, et la solution qui y répond.{% endblock %}
+
 {% block content %}
 
-<!-- ============ HERO + CHOIX ============ -->
+{# --- En-tête et choix PME / OBNL ----------------------------------------- #}
+{# Accessible depuis l'accueil (« Vous vous reconnaissez ? ») via #pme ou #obnl #}
 <section class="relative overflow-hidden">
-  <div class="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-bordeaux/10 blur-3xl"></div>
+  <div class="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-bordeaux/10 blur-3xl" aria-hidden="true"></div>
 
   <div class="relative mx-auto max-w-[1440px] px-6 pb-14 pt-16 text-center lg:px-24">
     <span class="inline-flex items-center gap-2 rounded-full border border-bordeaux/15 bg-white/70 px-4 py-1.5 text-[12.5px] font-semibold uppercase tracking-[0.14em] text-bordeaux backdrop-blur">
-      <span class="h-1.5 w-1.5 rounded-full bg-bordeaux"></span> Missions PME et OBNL
+      <span class="h-1.5 w-1.5 rounded-full bg-bordeaux"></span> Vos défis
     </span>
-    <h1 class="mx-auto mt-6 max-w-3xl font-titre text-5xl font-semibold leading-[1.05] tracking-tight lg:text-[64px]">
+    <h1 class="mx-auto mt-6 max-w-3xl font-titre text-5xl font-semibold leading-[1.05] tracking-tight text-encre lg:text-[64px]">
       Quel est <em class="text-bordeaux">votre</em> défi ?
     </h1>
-    <p class="mx-auto mt-5 max-w-[560px] text-lg leading-relaxed text-[#4A4A48]">
+    <p class="mx-auto mt-5 max-w-[560px] text-lg leading-relaxed text-[#3F3F3D]">
       Choisissez votre type d'organisation, puis la situation qui vous ressemble.
     </p>
 
-    <!-- Interrupteur PME / OBNL -->
-    <div class="relative mt-10 inline-grid grid-cols-2 rounded-2xl border border-ligne bg-white p-1.5 shadow-[0_6px_24px_rgba(43,26,32,.08)]" role="tablist">
-      <span id="indicateur" class="absolute bottom-1.5 left-1.5 top-1.5 w-[calc(50%-6px)] rounded-xl bg-bordeaux shadow-md transition-transform duration-300"></span>
-      <button type="button" data-espace="pme" role="tab" class="onglet relative z-10 rounded-xl px-8 py-3.5 text-[15px] font-semibold text-white transition-colors">Je dirige une PME</button>
-      <button type="button" data-espace="obnl" role="tab" class="onglet relative z-10 rounded-xl px-8 py-3.5 text-[15px] font-semibold text-[#4A4A48] transition-colors">Je gère un OBNL</button>
+    <div class="relative mt-10 inline-grid grid-cols-2 rounded-2xl border border-ligne bg-white p-1.5 shadow-[0_6px_24px_rgba(43,26,32,.08)]" role="tablist" aria-label="Type d'organisation">
+      <span id="indicateur" class="absolute bottom-1.5 left-1.5 top-1.5 w-[calc(50%-6px)] rounded-xl bg-bordeaux shadow-md transition-transform duration-300" aria-hidden="true"></span>
+      <button type="button" id="onglet-pme" data-espace="pme" role="tab" aria-controls="espace-pme" aria-selected="true"
+              class="onglet relative z-10 rounded-xl px-8 py-3.5 text-[15px] font-semibold text-white transition-colors">Je dirige une PME</button>
+      <button type="button" id="onglet-obnl" data-espace="obnl" role="tab" aria-controls="espace-obnl" aria-selected="false"
+              class="onglet relative z-10 rounded-xl px-8 py-3.5 text-[15px] font-semibold text-[#3F3F3D] transition-colors">Je gère un OBNL</button>
     </div>
   </div>
 </section>
 
-<!-- ============ LISTES ============ -->
-{% for code, problematiques, clientele in espaces %}{% endfor %}
-
-<section id="espace-pme" class="espace mx-auto max-w-[960px] px-6 pb-16">
+{# --- Problématiques PME -------------------------------------------------- #}
+{# Chaque problématique renvoie au premier service lié, sinon à la liste filtrée #}
+<section id="espace-pme" class="espace mx-auto max-w-[960px] px-6 pb-16" role="tabpanel" aria-labelledby="onglet-pme">
   <div class="mb-2 grid grid-cols-[1fr_auto] gap-6 px-2 text-xs font-semibold uppercase tracking-[0.12em] text-gris sm:grid-cols-[1fr_1fr_auto]">
     <span>Votre défi</span><span class="hidden sm:block">Notre solution</span><span></span>
   </div>
@@ -39,9 +43,9 @@
         <li>
           <a href="{% if service %}{{ service.get_absolute_url }}{% else %}{% url 'services' %}?clientele=PME{% endif %}"
              class="group grid grid-cols-[1fr_auto] items-center gap-6 border-b border-ligne px-2 py-6 transition-colors hover:bg-white sm:grid-cols-[1fr_1fr_auto]">
-            <span class="font-titre text-[22px] font-semibold leading-snug transition group-hover:text-bordeaux">{{ p.libelle }}</span>
-            <span class="hidden text-[15px] text-gris sm:block">{% if service %}{{ service.nom }}{% else %}Voir les solutions{% endif %}</span>
-            <span class="grid h-10 w-10 place-items-center rounded-full border border-ligne text-bordeaux transition group-hover:border-bordeaux group-hover:bg-bordeaux group-hover:text-white">
+            <span class="font-titre text-[22px] font-semibold leading-snug text-encre transition group-hover:text-bordeaux">{{ p.libelle }}</span>
+            <span class="hidden text-[15.5px] text-[#3F3F3D] sm:block">{% if service %}{{ service.nom }}{% else %}Voir les solutions{% endif %}</span>
+            <span class="grid h-10 w-10 place-items-center rounded-full border border-ligne text-bordeaux transition group-hover:border-bordeaux group-hover:bg-bordeaux group-hover:text-white" aria-hidden="true">
               <svg class="h-4 w-4 transition group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
             </span>
           </a>
@@ -53,11 +57,12 @@
   </ul>
   <div class="mt-10 flex flex-wrap justify-center gap-3">
     <a href="{% url 'services' %}?clientele=PME" class="rounded-lg bg-bordeaux px-7 py-3.5 font-semibold text-white transition hover:bg-bordeaux-fonce">Tous les services PME</a>
-    <a href="#" class="rounded-lg border-[1.5px] border-bordeaux px-7 py-3.5 font-semibold text-bordeaux transition hover:bg-bordeaux hover:text-white">Prendre rendez-vous</a>
+    <a href="{% url 'consultation' %}" class="rounded-lg border-[1.5px] border-bordeaux px-7 py-3.5 font-semibold text-bordeaux transition hover:bg-bordeaux hover:text-white">Réserver une consultation gratuite</a>
   </div>
 </section>
 
-<section id="espace-obnl" class="espace mx-auto hidden max-w-[960px] px-6 pb-16">
+{# --- Problématiques OBNL ------------------------------------------------- #}
+<section id="espace-obnl" class="espace mx-auto hidden max-w-[960px] px-6 pb-16" role="tabpanel" aria-labelledby="onglet-obnl">
   <div class="mb-2 grid grid-cols-[1fr_auto] gap-6 px-2 text-xs font-semibold uppercase tracking-[0.12em] text-gris sm:grid-cols-[1fr_1fr_auto]">
     <span>Votre défi</span><span class="hidden sm:block">Notre solution</span><span></span>
   </div>
@@ -67,9 +72,9 @@
         <li>
           <a href="{% if service %}{{ service.get_absolute_url }}{% else %}{% url 'services' %}?clientele=OBNL{% endif %}"
              class="group grid grid-cols-[1fr_auto] items-center gap-6 border-b border-ligne px-2 py-6 transition-colors hover:bg-white sm:grid-cols-[1fr_1fr_auto]">
-            <span class="font-titre text-[22px] font-semibold leading-snug transition group-hover:text-bordeaux">{{ p.libelle }}</span>
-            <span class="hidden text-[15px] text-gris sm:block">{% if service %}{{ service.nom }}{% else %}Voir les solutions{% endif %}</span>
-            <span class="grid h-10 w-10 place-items-center rounded-full border border-ligne text-bordeaux transition group-hover:border-bordeaux group-hover:bg-bordeaux group-hover:text-white">
+            <span class="font-titre text-[22px] font-semibold leading-snug text-encre transition group-hover:text-bordeaux">{{ p.libelle }}</span>
+            <span class="hidden text-[15.5px] text-[#3F3F3D] sm:block">{% if service %}{{ service.nom }}{% else %}Voir les solutions{% endif %}</span>
+            <span class="grid h-10 w-10 place-items-center rounded-full border border-ligne text-bordeaux transition group-hover:border-bordeaux group-hover:bg-bordeaux group-hover:text-white" aria-hidden="true">
               <svg class="h-4 w-4 transition group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
             </span>
           </a>
@@ -81,47 +86,48 @@
   </ul>
   <div class="mt-10 flex flex-wrap justify-center gap-3">
     <a href="{% url 'services' %}?clientele=OBNL" class="rounded-lg bg-bordeaux px-7 py-3.5 font-semibold text-white transition hover:bg-bordeaux-fonce">Tous les services OBNL</a>
-    <a href="#" class="rounded-lg border-[1.5px] border-bordeaux px-7 py-3.5 font-semibold text-bordeaux transition hover:bg-bordeaux hover:text-white">Prendre rendez-vous</a>
+    <a href="{% url 'consultation' %}" class="rounded-lg border-[1.5px] border-bordeaux px-7 py-3.5 font-semibold text-bordeaux transition hover:bg-bordeaux hover:text-white">Réserver une consultation gratuite</a>
   </div>
 </section>
 
-<!-- ============ DIAGNOSTIC (bandeau simple) ============ -->
+{# --- Situation absente de la liste : orientation vers un échange --------- #}
 <section class="mx-auto max-w-[960px] px-6 pb-24">
   <div class="flex flex-wrap items-center justify-between gap-6 border-t border-ligne pt-10">
     <div>
-      <h2 class="font-titre text-3xl font-semibold">Vous ne trouvez pas votre situation ?</h2>
-      <p class="mt-1 text-[#4A4A48]">Répondez à 5 questions, nous vous orientons.</p>
+      <h2 class="font-titre text-3xl font-semibold text-encre">Vous ne trouvez pas votre situation ?</h2>
+      <p class="mt-1 text-[16px] text-[#3F3F3D]">Décrivez-nous votre contexte, nous vous orientons vers la bonne solution.</p>
     </div>
-    <a href="#" class="group inline-flex items-center gap-2 font-semibold text-bordeaux">
-      Faire le diagnostic
-      <svg class="h-4 w-4 transition group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+    <a href="{% url 'contact' %}" class="group inline-flex items-center gap-2 font-semibold text-bordeaux">
+      Nous écrire
+      <svg class="h-4 w-4 transition group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
     </a>
   </div>
 </section>
 
+{# Bascule PME / OBNL : l'ancre (#pme ou #obnl) est conservée dans l'adresse #}
 <script>
   (function () {
-    const onglets = document.querySelectorAll('.onglet');
-    const indicateur = document.getElementById('indicateur');
+    var onglets = document.querySelectorAll(".onglet");
+    var indicateur = document.getElementById("indicateur");
 
     function afficher(espace) {
-      document.querySelectorAll('.espace').forEach(function (s) {
-        s.classList.toggle('hidden', s.id !== 'espace-' + espace);
+      document.querySelectorAll(".espace").forEach(function (s) {
+        s.classList.toggle("hidden", s.id !== "espace-" + espace);
       });
       onglets.forEach(function (b) {
-        const actif = b.dataset.espace === espace;
-        b.classList.toggle('text-white', actif);
-        b.classList.toggle('text-[#4A4A48]', !actif);
-        b.setAttribute('aria-selected', actif);
+        var actif = b.dataset.espace === espace;
+        b.classList.toggle("text-white", actif);
+        b.classList.toggle("text-[#3F3F3D]", !actif);
+        b.setAttribute("aria-selected", actif ? "true" : "false");
       });
-      indicateur.style.transform = espace === 'obnl' ? 'translateX(100%)' : 'translateX(0)';
-      history.replaceState(null, '', '#' + espace);
+      indicateur.style.transform = espace === "obnl" ? "translateX(100%)" : "translateX(0)";
+      history.replaceState(null, "", "#" + espace);
     }
 
     onglets.forEach(function (b) {
-      b.addEventListener('click', function () { afficher(b.dataset.espace); });
+      b.addEventListener("click", function () { afficher(b.dataset.espace); });
     });
-    afficher(location.hash === '#obnl' ? 'obnl' : 'pme');
+    afficher(location.hash === "#obnl" ? "obnl" : "pme");
   })();
 </script>
 

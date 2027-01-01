@@ -1,9 +1,9 @@
-from django import forms
-
-from .models import DemandeContact,Diagnostic,RendezVous,DemandeSoumission,Service
 from datetime import datetime
 
+from django import forms
 from django.core.exceptions import ValidationError
+
+from .models import DemandeContact, DemandeSoumission, Diagnostic, RendezVous, Service
 from .reservations import FUSEAU, Agenda
 
 CLASSE_CHAMP = (
@@ -11,78 +11,88 @@ CLASSE_CHAMP = (
     "placeholder:text-gray-400 transition focus:border-bordeaux focus:outline-none "
     "focus:ring-2 focus:ring-bordeaux/15"
 )
+CLASSE_LISTE = " appearance-none pr-10 cursor-pointer"
+
+TAILLE_MAX_FICHIER = 10 * 1024 * 1024
 
 
-class DemandeContactForm(forms.ModelForm):
+def styliser(formulaire, champs, listes=(), zones_texte=()):
+    """Applique le style Tailwind du site aux champs indiqués."""
+    for nom in champs:
+        classes = CLASSE_CHAMP
+        if nom in listes:
+            classes += CLASSE_LISTE
+        if nom in zones_texte:
+            classes = classes.replace("h-12", "h-32") + " py-3.5 resize-y"
+        formulaire.fields[nom].widget.attrs["class"] = classes
+
+
+def remplacer_choix_vide(formulaire, textes):
+    """Remplace l'option « --------- » des listes par un texte d'invite."""
+    for nom, texte in textes.items():
+        choix = [c for c in formulaire.fields[nom].choices if c[0] != ""]
+        formulaire.fields[nom].choices = [("", texte)] + choix
+
+
+class AntiSpamMixin:
+    """Champ caché « site_web » : les humains ne le voient pas, les robots le remplissent."""
+
+    def est_spam(self):
+        return bool(self.cleaned_data.get("site_web"))
+
+
+# =============================================================================
+# Contact : formulaire court (nom, courriel, type d'organisation, message)
+# =============================================================================
+
+class DemandeContactForm(AntiSpamMixin, forms.ModelForm):
     consentement = forms.BooleanField(
         required=True,
         error_messages={"required": "Votre consentement est nécessaire pour traiter la demande."},
     )
-    # Anti-spam : champ invisible, les robots le remplissent, les humains non.
     site_web = forms.CharField(required=False)
 
     class Meta:
         model = DemandeContact
-        fields = [
-            "nom", "organisation", "courriel", "telephone",
-            "type_organisation", "secteur", "taille", "moyen_communication",
-            "objet", "description",
-        ]
-        labels = {"telephone": "Téléphone (facultatif)"}
+        fields = ["nom", "courriel", "type_organisation", "description"]
+        labels = {"nom": "Nom et prénom", "courriel": "Courriel", "description": "Votre message"}
         widgets = {
             "nom": forms.TextInput(attrs={"placeholder": "Marie Tremblay", "autocomplete": "name"}),
-            "organisation": forms.TextInput(attrs={"placeholder": "Votre organisation", "autocomplete": "organization"}),
             "courriel": forms.EmailInput(attrs={"placeholder": "vous@organisation.ca", "autocomplete": "email"}),
-            "telephone": forms.TextInput(attrs={"placeholder": "514 555-0000", "autocomplete": "tel"}),
-            "objet": forms.TextInput(attrs={"placeholder": "Ex. : structurer nos pratiques RH"}),
+            "type_organisation": forms.RadioSelect(attrs={"class": "sr-only"}),
             "description": forms.Textarea(attrs={
                 "rows": 5,
-                "placeholder": "Décrivez votre situation en quelques lignes. "
+                "placeholder": "Décrivez brièvement votre besoin. "
                                "N'incluez pas de renseignements personnels sur vos employés.",
             }),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        # Le formulaire public ne propose que PME et OBNL
+        self.fields["type_organisation"].choices = [
+            (DemandeContact.TypeOrganisation.PME, "PME"),
+            (DemandeContact.TypeOrganisation.OBNL, "OBNL"),
+        ]
+        self.fields["type_organisation"].error_messages["required"] = "Choisissez votre type d'organisation."
+        styliser(self, ["nom", "courriel", "description"], zones_texte=["description"])
 
-        textes_vides = {
-            "type_organisation": "PME / OBNL / Autre",
-            "secteur": "Choisir un secteur",
-            "taille": "Ex. : 10 à 49 employés",
-            "moyen_communication": "Courriel / Téléphone / Visio",
-        }
-        for nom, texte in textes_vides.items():
-            choix = [c for c in self.fields[nom].choices if c[0] != ""]
-            self.fields[nom].choices = [("", texte)] + choix
 
-        for nom, champ in self.fields.items():
-            if nom in ("consentement", "site_web"):
-                continue
-            classes = CLASSE_CHAMP
-            if isinstance(champ.widget, forms.Select):
-                classes += " appearance-none pr-10 cursor-pointer"
-            if isinstance(champ.widget, forms.Textarea):
-                classes = classes.replace("h-12", "h-32") + " py-3.5 resize-y"
-            champ.widget.attrs["class"] = classes
+# =============================================================================
+# Consultation gratuite
+# =============================================================================
 
-    def est_spam(self):
-        return bool(self.cleaned_data.get("site_web"))
-    
-    
-class RendezVousForm(forms.ModelForm):
-    creneau = forms.CharField(
-        error_messages={"required": "Choisissez un moment dans le calendrier."}
-    )
+class RendezVousForm(AntiSpamMixin, forms.ModelForm):
+    creneau = forms.CharField(error_messages={"required": "Choisissez un moment dans le calendrier."})
     consentement = forms.BooleanField(
         required=True,
         error_messages={"required": "Votre consentement est nécessaire pour réserver."},
     )
-    site_web = forms.CharField(required=False)  # anti-spam
+    site_web = forms.CharField(required=False)
 
     class Meta:
         model = RendezVous
-        fields = ["nom", "organisation", "courriel", "telephone",
-                  "type_organisation", "mode", "besoin"]
+        fields = ["nom", "organisation", "courriel", "telephone", "type_organisation", "mode", "besoin"]
         labels = {"nom": "Prénom et nom", "courriel": "Courriel", "organisation": "Organisation"}
         widgets = {
             "nom": forms.TextInput(attrs={"placeholder": "Marie Tremblay", "autocomplete": "name"}),
@@ -91,20 +101,15 @@ class RendezVousForm(forms.ModelForm):
             "telephone": forms.TextInput(attrs={"placeholder": "514 555-0000", "autocomplete": "tel"}),
             "type_organisation": forms.RadioSelect(attrs={"class": "sr-only"}),
             "mode": forms.RadioSelect(attrs={"class": "sr-only"}),
-            "besoin": forms.Textarea(attrs={
-                "rows": 5, "placeholder": "Ex. : nous embauchons notre premier employé…"
-            }),
+            "besoin": forms.Textarea(attrs={"rows": 5, "placeholder": "Ex. : nous préparons une embauche…"}),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        for nom in ("nom", "organisation", "courriel", "telephone", "besoin"):
-            classes = CLASSE_CHAMP
-            if nom == "besoin":
-                classes = classes.replace("h-12", "h-32") + " py-3.5 resize-y"
-            self.fields[nom].widget.attrs["class"] = classes
+        styliser(self, ["nom", "organisation", "courriel", "telephone", "besoin"], zones_texte=["besoin"])
 
     def clean_creneau(self):
+        # La plage est revérifiée côté serveur : elle a pu être prise entre-temps
         valeur = self.cleaned_data["creneau"]
         try:
             debut = datetime.fromisoformat(valeur)
@@ -124,10 +129,11 @@ class RendezVousForm(forms.ModelForm):
             self.add_error("telephone", "Indiquez un numéro pour une rencontre par téléphone.")
         return donnees
 
-    def est_spam(self):
-        return bool(self.cleaned_data.get("site_web"))
-    
-    
+
+# =============================================================================
+# Diagnostic (non lié sur le site pour l'instant, conservé pour une version ultérieure)
+# =============================================================================
+
 class DiagnosticForm(forms.ModelForm):
     class Meta:
         model = Diagnostic
@@ -145,12 +151,13 @@ class DiagnosticForm(forms.ModelForm):
         for champ in self.fields.values():
             champ.choices = [choix for choix in champ.choices if choix[0] != ""]
             champ.error_messages["required"] = "Choisissez une réponse pour continuer."
-            
-            
-TAILLE_MAX_FICHIER = 10 * 1024 * 1024
 
 
-class DemandeSoumissionForm(forms.ModelForm):
+# =============================================================================
+# Demande de soumission
+# =============================================================================
+
+class DemandeSoumissionForm(AntiSpamMixin, forms.ModelForm):
     consentement = forms.BooleanField(
         required=True,
         error_messages={"required": "Votre consentement est nécessaire pour préparer une proposition."},
@@ -161,11 +168,14 @@ class DemandeSoumissionForm(forms.ModelForm):
         model = DemandeSoumission
         fields = [
             "nom", "organisation", "courriel", "telephone", "type_organisation", "nb_personnes",
-            "service", "echeancier", "intervention", "description", "budget", "fichier",
+            "secteur", "service", "autres_services", "echeancier", "urgence", "intervention",
+            "description", "budget", "provenance", "fichier",
         ]
         labels = {
             "courriel": "Courriel",
+            "secteur": "Secteur d'activité (facultatif)",
             "budget": "Budget estimatif (facultatif)",
+            "provenance": "Comment nous avez-vous connus ? (facultatif)",
             "fichier": "Document pertinent (facultatif)",
         }
         widgets = {
@@ -176,6 +186,9 @@ class DemandeSoumissionForm(forms.ModelForm):
             "nb_personnes": forms.NumberInput(attrs={"placeholder": "Ex. : 25", "min": 1}),
             "echeancier": forms.TextInput(attrs={"placeholder": "Ex. : d'ici mars 2027"}),
             "intervention": forms.RadioSelect(attrs={"class": "sr-only"}),
+            "autres_services": forms.CheckboxSelectMultiple(
+                attrs={"class": "mt-0.5 h-4 w-4 shrink-0 accent-bordeaux"}
+            ),
             "description": forms.Textarea(attrs={"rows": 5, "placeholder": "Contexte, objectifs, livrables attendus…"}),
             "fichier": forms.FileInput(attrs={"class": "sr-only", "accept": ".pdf,.doc,.docx,.xls,.xlsx"}),
         }
@@ -183,36 +196,50 @@ class DemandeSoumissionForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        self.fields["service"].queryset = Service.objects.filter(actif=True).order_by("nom")
+        services_actifs = Service.objects.filter(actif=True).order_by("nom")
+        self.fields["service"].queryset = services_actifs
         self.fields["service"].required = True
         self.fields["service"].empty_label = "Choisir un service"
-        self.fields["budget"].choices = [("", "Choisir une fourchette")] + [
-            c for c in self.fields["budget"].choices if c[0] != ""
-        ]
+        self.fields["autres_services"].queryset = services_actifs
+        self.fields["autres_services"].label = "Autres services qui vous intéressent (facultatif)"
 
-        champs_texte = [
-            "nom", "organisation", "courriel", "telephone", "type_organisation",
-            "nb_personnes", "service", "echeancier", "description", "budget",
-        ]
-        for nom in champs_texte:
-            classes = CLASSE_CHAMP
-            if nom in ("type_organisation", "service", "budget"):
-                classes += " appearance-none pr-10 cursor-pointer"
-            if nom == "description":
-                classes = classes.replace("h-12", "h-32") + " py-3.5 resize-y"
-            self.fields[nom].widget.attrs["class"] = classes
+        remplacer_choix_vide(self, {
+            "secteur": "Choisir un secteur",
+            "budget": "Choisir une fourchette",
+            "provenance": "Choisir une réponse",
+        })
+
+        styliser(
+            self,
+            [
+                "nom", "organisation", "courriel", "telephone", "type_organisation", "nb_personnes",
+                "secteur", "service", "echeancier", "urgence", "description", "budget", "provenance",
+            ],
+            listes=["type_organisation", "secteur", "service", "urgence", "budget", "provenance"],
+            zones_texte=["description"],
+        )
 
     def clean_fichier(self):
         fichier = self.cleaned_data.get("fichier")
         if fichier and fichier.size > TAILLE_MAX_FICHIER:
-            raise forms.ValidationError("Le fichier dépasse 10 Mo.")
+            raise ValidationError("Le fichier dépasse 10 Mo.")
         return fichier
 
-    def est_spam(self):
-        return bool(self.cleaned_data.get("site_web"))
-    
-    
-class InfolettreForm(forms.Form):
+    def clean(self):
+        donnees = super().clean()
+        # Le service principal ne doit pas être répété dans les autres services
+        principal = donnees.get("service")
+        autres = donnees.get("autres_services")
+        if principal and autres is not None:
+            donnees["autres_services"] = autres.exclude(pk=principal.pk)
+        return donnees
+
+
+# =============================================================================
+# Infolettre
+# =============================================================================
+
+class InfolettreForm(AntiSpamMixin, forms.Form):
     courriel = forms.EmailField(
         label="Votre courriel",
         error_messages={"required": "Indiquez votre courriel.", "invalid": "Ce courriel n'est pas valide."},
@@ -222,7 +249,4 @@ class InfolettreForm(forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["courriel"].widget.attrs["class"] = CLASSE_CHAMP
-
-    def est_spam(self):
-        return bool(self.cleaned_data.get("site_web"))
+        styliser(self, ["courriel"])

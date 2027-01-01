@@ -1,0 +1,29 @@
+﻿@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.font-titre,
+.font-titre.font-semibold,
+.font-titre.font-bold {
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+h1.font-titre {
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+h3.font-titre {
+  letter-spacing: -0.015em;
+}
+
+.font-titre em,
+h1 em,
+h2 em {
+  font-style: normal;
+}
+
+.font-bold { font-weight: 600; }
+.font-semibold { font-weight: 500; }
+b, strong { font-weight: 600; }

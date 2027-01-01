@@ -1,0 +1,201 @@
+{% extends "pages/base.html" %}
+
+{% block title %}À propos | Partenaire RH et opérations{% endblock %}
+{% block description %}Partenaire RH et opérations accompagne les PME et OBNL du Québec : ressources humaines, gestion administrative du personnel et organisation des opérations.{% endblock %}
+
+{% block content %}
+
+{# --- En-tête : même composant que l'accueil (photo à la place de l'illustration) --- #}
+<section class="relative overflow-hidden">
+  <div class="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-bordeaux/[.06] blur-3xl" aria-hidden="true"></div>
+
+  <div class="relative mx-auto grid max-w-[1440px] items-center gap-12 px-6 py-16 lg:grid-cols-[1.1fr_1fr] lg:px-24 lg:py-20">
+    <div>
+      <span class="inline-flex items-center gap-2 rounded-full border border-bordeaux/15 bg-white/70 px-4 py-1.5 text-[12.5px] font-semibold uppercase tracking-[0.14em] text-bordeaux">
+        <span class="h-1.5 w-1.5 rounded-full bg-bordeaux"></span> À propos
+      </span>
+      <h1 class="mt-6 font-titre text-5xl font-semibold leading-[1.05] tracking-tight text-encre lg:text-[58px]">
+        Une partenaire RH, <em class="text-bordeaux">à vos côtés</em>.
+      </h1>
+      <p class="mt-5 max-w-[540px] text-lg leading-relaxed text-[#3F3F3D]">
+        Nous accompagnons les PME et les OBNL dans la structuration de leurs ressources humaines,
+        l'optimisation de leurs opérations et la gestion de leurs activités administratives.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="{% url 'consultation' %}"
+           class="inline-flex items-center gap-2 rounded-lg bg-bordeaux px-6 py-3.5 font-semibold text-white shadow-md transition hover:bg-bordeaux-fonce">
+          Réserver une consultation gratuite <span aria-hidden="true">→</span>
+        </a>
+        <a href="{% url 'services' %}"
+           class="rounded-lg border-[1.5px] border-bordeaux/40 bg-white px-6 py-3.5 font-semibold text-bordeaux transition hover:border-bordeaux">
+          Découvrir nos services
+        </a>
+      </div>
+      <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-[#3F3F3D]">
+        <li class="flex items-center gap-2"><span class="text-bordeaux" aria-hidden="true">✓</span>Consultation gratuite de 30 minutes</li>
+        <li class="flex items-center gap-2"><span class="text-bordeaux" aria-hidden="true">✓</span>PME et OBNL partout au Québec</li>
+        <li class="flex items-center gap-2"><span class="text-bordeaux" aria-hidden="true">✓</span>Un interlocuteur dédié</li>
+      </ul>
+    </div>
+
+    {# Photo de l'admin (Paramètres), sinon visuel neutre de même format #}
+    <div class="relative mx-auto w-full max-w-[460px]">
+      <div class="overflow-hidden rounded-3xl border border-ligne bg-white p-3 shadow-[0_20px_50px_rgba(43,26,32,.08)]">
+        {% if parametres.photo %}
+          <img src="{{ parametres.photo.url }}"
+               alt="{{ parametres.nom_responsable|default:'Fondatrice de Partenaire RH et opérations' }}"
+               class="aspect-[4/5] w-full rounded-2xl object-cover">
+        {% else %}
+          <div class="grid aspect-[4/5] w-full place-items-center rounded-2xl bg-ivoire-fonce" aria-hidden="true">
+            <svg class="h-24 w-24 text-[#D6CFC3]" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-4.4 0-8 2.7-8 6v2h16v-2c0-3.3-3.6-6-8-6z"/></svg>
+          </div>
+        {% endif %}
+      </div>
+      <div class="absolute -left-4 bottom-10 rounded-xl border border-ligne bg-white px-4 py-3 shadow-lg sm:-left-8">
+        <p class="font-titre text-lg font-semibold leading-tight text-encre">{{ parametres.nom_responsable|default:"Partenaire RH et opérations" }}</p>
+        <p class="text-[12.5px] text-gris">{{ parametres.titre_responsable|default:"Fondatrice" }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# --- Mission et parcours : 2 cartes ------------------------------------- #}
+<section class="border-y border-ligne bg-white">
+  <div class="mx-auto grid max-w-[1440px] gap-6 px-6 py-16 md:grid-cols-2 lg:px-24">
+    <article class="rounded-2xl border border-ligne bg-ivoire/60 p-8">
+      <span class="rounded-full bg-bordeaux-pale px-3 py-1 text-xs font-semibold text-bordeaux">Notre mission</span>
+      <h2 class="mt-5 font-titre text-[28px] font-semibold leading-tight text-encre">Votre département RH, sans avoir à le créer</h2>
+      <p class="mt-3 text-[16px] leading-relaxed text-[#3F3F3D]">
+        Nous devenons un véritable partenaire de votre organisation : structuration, organisation,
+        amélioration de vos pratiques et accompagnement, selon vos besoins et votre réalité.
+      </p>
+    </article>
+
+    <article class="rounded-2xl border border-ligne bg-ivoire/60 p-8">
+      <span class="rounded-full bg-bordeaux-pale px-3 py-1 text-xs font-semibold text-bordeaux">Mon parcours</span>
+      <h2 class="mt-5 font-titre text-[28px] font-semibold leading-tight text-encre">
+        {{ parametres.nom_responsable|default:"Une expertise RH et administrative" }}
+      </h2>
+      <div class="mt-3 space-y-3 text-[16px] leading-relaxed text-[#3F3F3D]">
+        {% if parametres.parcours %}
+          {{ parametres.parcours|linebreaks }}
+        {% else %}
+          <p>
+            Forte d'une expérience en ressources humaines et en gestion administrative, j'accompagne les
+            dirigeants de PME et les gestionnaires d'OBNL qui n'ont pas de département RH interne.
+          </p>
+        {% endif %}
+      </div>
+    </article>
+  </div>
+</section>
+
+{# --- Notre approche : titre fixe à gauche, étapes en lignes à droite ----- #}
+<section class="mx-auto max-w-[1440px] px-6 py-24 lg:px-24">
+  <div class="grid gap-12 lg:grid-cols-[380px_1fr] lg:gap-20">
+
+    <div class="lg:sticky lg:top-32 lg:self-start">
+      <p class="text-[12.5px] font-bold uppercase tracking-[0.14em] text-bordeaux">Notre approche</p>
+      <h2 class="mt-3 font-titre text-4xl font-semibold leading-tight text-encre">Une démarche en cinq étapes</h2>
+      <p class="mt-4 text-[16.5px] leading-relaxed text-[#3F3F3D]">
+        Du premier échange au suivi des résultats, chaque mandat suit le même fil :
+        comprendre, proposer, mettre en place et ajuster.
+      </p>
+      <a href="{% url 'consultation' %}" class="group mt-7 inline-flex items-center gap-2 font-semibold text-bordeaux">
+        Commencer par une consultation
+        <svg class="h-4 w-4 transition group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+
+    <ol class="border-t border-encre/80">
+      <li class="group grid grid-cols-[56px_1fr] gap-x-5 border-b border-ligne py-7 transition-colors hover:bg-white sm:grid-cols-[72px_200px_1fr] sm:items-center sm:px-3">
+        <span class="row-span-2 font-titre text-[40px] leading-none text-[#CFC7BA] transition group-hover:text-bordeaux sm:row-span-1">01</span>
+        <h3 class="font-titre text-[22px] font-semibold text-encre">Écoute</h3>
+        <p class="text-[15.5px] leading-relaxed text-[#3F3F3D]">Comprendre votre organisation, votre contexte et vos priorités.</p>
+      </li>
+      <li class="group grid grid-cols-[56px_1fr] gap-x-5 border-b border-ligne py-7 transition-colors hover:bg-white sm:grid-cols-[72px_200px_1fr] sm:items-center sm:px-3">
+        <span class="row-span-2 font-titre text-[40px] leading-none text-[#CFC7BA] transition group-hover:text-bordeaux sm:row-span-1">02</span>
+        <h3 class="font-titre text-[22px] font-semibold text-encre">Analyse</h3>
+        <p class="text-[15.5px] leading-relaxed text-[#3F3F3D]">Examiner vos pratiques, vos documents et vos processus.</p>
+      </li>
+      <li class="group grid grid-cols-[56px_1fr] gap-x-5 border-b border-ligne py-7 transition-colors hover:bg-white sm:grid-cols-[72px_200px_1fr] sm:items-center sm:px-3">
+        <span class="row-span-2 font-titre text-[40px] leading-none text-[#CFC7BA] transition group-hover:text-bordeaux sm:row-span-1">03</span>
+        <h3 class="font-titre text-[22px] font-semibold text-encre">Recommandations</h3>
+        <p class="text-[15.5px] leading-relaxed text-[#3F3F3D]">Proposer des solutions claires, réalistes et priorisées.</p>
+      </li>
+      <li class="group grid grid-cols-[56px_1fr] gap-x-5 border-b border-ligne py-7 transition-colors hover:bg-white sm:grid-cols-[72px_200px_1fr] sm:items-center sm:px-3">
+        <span class="row-span-2 font-titre text-[40px] leading-none text-[#CFC7BA] transition group-hover:text-bordeaux sm:row-span-1">04</span>
+        <h3 class="font-titre text-[22px] font-semibold text-encre">Mise en œuvre</h3>
+        <p class="text-[15.5px] leading-relaxed text-[#3F3F3D]">Mettre en place les outils, les politiques et les suivis.</p>
+      </li>
+      <li class="group grid grid-cols-[56px_1fr] gap-x-5 border-b border-ligne py-7 transition-colors hover:bg-white sm:grid-cols-[72px_200px_1fr] sm:items-center sm:px-3">
+        <span class="row-span-2 font-titre text-[40px] leading-none text-[#CFC7BA] transition group-hover:text-bordeaux sm:row-span-1">05</span>
+        <h3 class="font-titre text-[22px] font-semibold text-encre">Suivi</h3>
+        <p class="text-[15.5px] leading-relaxed text-[#3F3F3D]">Ajuster et vous accompagner dans la durée.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+{# --- Pourquoi choisir : grille 2 × 2 dans un seul bloc, avec icônes ------- #}
+<section class="mx-auto max-w-[1440px] px-6 pb-20 lg:px-24">
+  <div class="text-center">
+    <p class="text-[12.5px] font-bold uppercase tracking-[0.14em] text-bordeaux">Nos engagements</p>
+    <h2 class="mt-3 font-titre text-4xl font-semibold text-encre">Pourquoi choisir Partenaire RH et opérations ?</h2>
+  </div>
+
+  <div class="mx-auto mt-12 grid max-w-5xl gap-px overflow-hidden rounded-3xl border border-ligne bg-ligne sm:grid-cols-2">
+    <div class="flex gap-5 bg-white p-8 lg:p-10">
+      <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-bordeaux text-white" aria-hidden="true">
+        <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-5-3.9M9 20H2v-2a4 4 0 014-4h3a4 4 0 014 4v2zM12 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      </span>
+      <div>
+        <h3 class="font-titre text-[22px] font-semibold text-encre">Une expertise intégrée</h3>
+        <p class="mt-1.5 text-[15.5px] leading-relaxed text-[#3F3F3D]">Les ressources humaines et l'administratif, avec une seule partenaire.</p>
+      </div>
+    </div>
+    <div class="flex gap-5 bg-white p-8 lg:p-10">
+      <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-bordeaux-pale text-bordeaux" aria-hidden="true">
+        <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>
+      </span>
+      <div>
+        <h3 class="font-titre text-[22px] font-semibold text-encre">Adapté aux PME et OBNL</h3>
+        <p class="mt-1.5 text-[15.5px] leading-relaxed text-[#3F3F3D]">Des solutions à la mesure de votre taille et de votre réalité.</p>
+      </div>
+    </div>
+    <div class="flex gap-5 bg-white p-8 lg:p-10">
+      <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-bordeaux-pale text-bordeaux" aria-hidden="true">
+        <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v6h6M20 20v-6h-6M5 15a7 7 0 0012 3M19 9A7 7 0 007 6"/></svg>
+      </span>
+      <div>
+        <h3 class="font-titre text-[22px] font-semibold text-encre">Ponctuel ou récurrent</h3>
+        <p class="mt-1.5 text-[15.5px] leading-relaxed text-[#3F3F3D]">Une intervention, un projet ou un appui mensuel, selon vos besoins.</p>
+      </div>
+    </div>
+    <div class="flex gap-5 bg-white p-8 lg:p-10">
+      <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-bordeaux-pale text-bordeaux" aria-hidden="true">
+        <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/></svg>
+      </span>
+      <div>
+        <h3 class="font-titre text-[22px] font-semibold text-encre">Un interlocuteur dédié</h3>
+        <p class="mt-1.5 text-[15.5px] leading-relaxed text-[#3F3F3D]">Une approche confidentielle, du premier échange à la fin du mandat.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# --- Appel à l'action : bandeau sobre, texte à gauche, boutons à droite --- #}
+<section class="mx-auto max-w-[1440px] px-6 pb-24 lg:px-24">
+  <div class="flex flex-col items-start justify-between gap-8 border-t border-ligne pt-12 lg:flex-row lg:items-center">
+    <div>
+      <h2 class="font-titre text-3xl font-semibold text-encre lg:text-[36px]">Parlons de votre organisation</h2>
+      <p class="mt-2 text-[16.5px] text-[#3F3F3D]">Une consultation gratuite de 30 minutes, sans engagement.</p>
+    </div>
+    <div class="flex flex-wrap gap-3">
+      <a href="{% url 'consultation' %}" class="rounded-lg bg-bordeaux px-6 py-3.5 font-semibold text-white transition hover:bg-bordeaux-fonce">Réserver une consultation gratuite</a>
+      <a href="{% url 'soumission' %}" class="rounded-lg border-[1.5px] border-bordeaux/40 bg-white px-6 py-3.5 font-semibold text-bordeaux transition hover:border-bordeaux">Demander une soumission</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

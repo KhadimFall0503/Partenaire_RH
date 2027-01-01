@@ -5,12 +5,11 @@
 {% block content %}
 
 <section class="relative overflow-hidden">
-  <div class="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-bordeaux/10 blur-3xl"></div>
+  <div class="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-bordeaux/10 blur-3xl" aria-hidden="true"></div>
 
   <div class="relative mx-auto max-w-[680px] px-6 pb-24 pt-20 text-center">
 
-    <!-- Icône de confirmation -->
-    <span class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-bordeaux text-white shadow-lg">
+    <span class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-bordeaux text-white shadow-lg" aria-hidden="true">
       <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"/>
       </svg>
@@ -20,7 +19,7 @@
       Merci, votre message est bien reçu
     </h1>
 
-    <p class="mx-auto mt-5 max-w-[540px] text-lg leading-relaxed text-[#4A4A48]">
+    <p class="mx-auto mt-5 max-w-[540px] text-lg leading-relaxed text-[#3F3F3D]">
       {% if demande %}
         Un accusé de réception vient d'être envoyé à
         <strong class="text-encre">{{ demande.courriel }}</strong>.
@@ -30,7 +29,7 @@
       Nous lisons votre message et revenons vers vous rapidement.
     </p>
 
-    <!-- Récapitulatif -->
+    {# Récapitulatif : la demande est retrouvée grâce à la session (ContactMerciView) #}
     {% if demande %}
       <dl class="mx-auto mt-10 max-w-md border-y border-ligne text-left">
         <div class="px-2 pt-5">
@@ -41,9 +40,15 @@
           <dd class="font-semibold text-encre">{{ demande.numero }}</dd>
         </div>
         <div class="flex justify-between gap-6 border-b border-ligne px-2 py-4">
-          <dt class="text-gris">Objet</dt>
-          <dd class="text-right font-semibold text-encre">{{ demande.objet }}</dd>
+          <dt class="text-gris">Organisation</dt>
+          <dd class="text-right font-semibold text-encre">{{ demande.get_type_organisation_display }}</dd>
         </div>
+        {% if demande.objet %}
+          <div class="flex justify-between gap-6 border-b border-ligne px-2 py-4">
+            <dt class="text-gris">Objet</dt>
+            <dd class="text-right font-semibold text-encre">{{ demande.objet }}</dd>
+          </div>
+        {% endif %}
         <div class="flex items-center justify-between gap-6 px-2 py-4">
           <dt class="text-gris">Statut</dt>
           <dd>
@@ -55,7 +60,6 @@
       </dl>
     {% endif %}
 
-    <!-- Boutons -->
     <div class="mt-10 flex flex-wrap justify-center gap-3">
       <a href="{% url 'accueil' %}"
          class="rounded-lg bg-bordeaux px-7 py-3.5 font-semibold text-white transition hover:bg-bordeaux-fonce">

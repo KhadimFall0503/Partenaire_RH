@@ -16,7 +16,7 @@
     <h1 class="mx-auto mt-6 max-w-3xl font-titre text-5xl font-semibold leading-[1.05] tracking-tight text-encre lg:text-[64px]">
       Une formule pour <em class="text-bordeaux">chaque</em> besoin
     </h1>
-    <p class="mx-auto mt-5 max-w-[640px] text-lg leading-relaxed text-[#4A4A48]">
+    <p class="mx-auto mt-5 max-w-[640px] text-lg leading-relaxed text-[#3F3F3D]">
       Interventions ponctuelles, projets structurés ou accompagnement mensuel :
       un partenaire RH qui s'adapte à la réalité de votre organisation.
     </p>
@@ -25,7 +25,7 @@
       <nav class="mt-10 inline-flex flex-wrap justify-center gap-1 rounded-full border border-ligne bg-white p-1.5 shadow-[0_6px_24px_rgba(43,26,32,.08)]" aria-label="Types de forfaits">
         {% for t in types %}
           <a href="?type={{ t.slug }}#formules"
-             class="rounded-full px-6 py-3 text-[14.5px] transition {% if t == selection %}bg-bordeaux font-semibold text-white shadow-md{% else %}text-[#4A4A48] hover:bg-ivoire-fonce hover:text-encre{% endif %}"
+             class="rounded-full px-6 py-3 text-[14.5px] transition {% if t == selection %}bg-bordeaux font-semibold text-white shadow-md{% else %}text-[#3F3F3D] hover:bg-ivoire-fonce hover:text-encre{% endif %}"
              {% if t == selection %}aria-current="page"{% endif %}>{{ t.nom }}</a>
         {% endfor %}
       </nav>
@@ -45,12 +45,15 @@
               <span class="shrink-0 rounded-full bg-bordeaux-pale px-3 py-1 text-xs font-semibold text-bordeaux">≈ {{ f.heures_par_mois }} h / mois</span>
             {% endif %}
           </div>
-          {% if f.description %}<p class="mt-3 text-[14.5px] leading-relaxed text-gris">{{ f.description }}</p>{% endif %}
+          {% if f.description %}<p class="mt-3 text-[15px] leading-relaxed text-[#3F3F3D]">{{ f.description }}</p>{% endif %}
 
+          {# « À partir de X $ » si un prix est saisi dans l'admin, sinon « Sur soumission » #}
           <div class="mt-7">
-            <p class="font-titre text-[40px] font-semibold leading-none tracking-tight text-encre">{{ f.afficher_prix }}</p>
+            <p class="font-titre text-[36px] font-semibold leading-none tracking-tight text-encre">{{ f.afficher_prix }}</p>
             {% if f.est_sur_soumission %}
-              <p class="mt-2 text-[13px] text-gris">Tarif adapté à votre organisation</p>
+              <p class="mt-2 text-[13.5px] text-gris">Tarif adapté à votre organisation</p>
+            {% else %}
+              <p class="mt-2 text-[13.5px] text-gris">Taxes en sus · prix final selon votre besoin</p>
             {% endif %}
           </div>
 
@@ -65,7 +68,7 @@
               <p class="text-xs font-semibold uppercase tracking-[0.12em] text-gris">Ce qui est inclus</p>
               <ul class="mt-4 space-y-3.5">
                 {% for p in f.liste_prestations %}
-                  <li class="flex items-start gap-3 text-[15px]">
+                  <li class="flex items-start gap-3 text-[15px] text-encre">
                     <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-bordeaux-pale text-bordeaux" aria-hidden="true">
                       <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"/></svg>
                     </span>{{ p }}
@@ -88,9 +91,9 @@
   {% elif selection %}
     <div class="mx-auto max-w-2xl rounded-2xl border border-ligne bg-white p-12 text-center shadow-[0_20px_50px_rgba(43,26,32,.06)]">
       <h2 class="font-titre text-4xl font-semibold text-encre">{{ selection.nom }}</h2>
-      <p class="mx-auto mt-3 max-w-md text-[17px] leading-relaxed text-[#4A4A48]">{{ selection.description }}</p>
+      <p class="mx-auto mt-3 max-w-md text-[17px] leading-relaxed text-[#3F3F3D]">{{ selection.description }}</p>
       <p class="mt-7 font-titre text-[40px] font-semibold leading-none text-encre">Sur soumission</p>
-      <p class="mt-2 text-[13px] text-gris">Une proposition adaptée à votre besoin</p>
+      <p class="mt-2 text-[13.5px] text-gris">Une proposition adaptée à votre besoin</p>
       <a href="{% url 'soumission' %}{% if intervention %}?intervention={{ intervention }}{% endif %}"
          class="mt-8 inline-flex items-center gap-2 rounded-lg bg-bordeaux px-7 py-3.5 font-semibold text-white transition hover:bg-bordeaux-fonce">
         Demander une soumission <span aria-hidden="true">→</span>
@@ -101,8 +104,8 @@
     <p class="text-center text-gris">Aucun forfait pour l'instant.</p>
   {% endif %}
 
-  {# Bandeau de réassurance #}
-  <div class="mt-12 grid gap-4 rounded-2xl border border-ligne bg-white/60 px-8 py-6 text-[14.5px] sm:grid-cols-3">
+  {# Bandeau de réassurance : aucune promesse de conformité, seulement des engagements tenus #}
+  <div class="mt-12 grid gap-4 rounded-2xl border border-ligne bg-white/60 px-8 py-6 text-[15px] sm:grid-cols-3">
     <div class="flex items-center gap-3">
       <svg class="h-6 w-6 shrink-0 text-bordeaux" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z"/></svg>
       <span><b class="text-encre">Consultation gratuite</b><br><span class="text-gris">en visio ou par téléphone</span></span>
@@ -112,11 +115,26 @@
       <span><b class="text-encre">PME et OBNL</b><br><span class="text-gris">partout au Québec</span></span>
     </div>
     <div class="flex items-center gap-3">
-      <svg class="h-6 w-6 shrink-0 text-bordeaux" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/></svg>
-      <span><b class="text-encre">Renseignements protégés</b><br><span class="text-gris">conformément à la Loi 25</span></span>
+      <svg class="h-6 w-6 shrink-0 text-bordeaux" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"/></svg>
+      <span><b class="text-encre">Un interlocuteur dédié</b><br><span class="text-gris">et une approche confidentielle</span></span>
     </div>
   </div>
 </section>
+
+{# --- Conditions des forfaits (textes dans CONDITIONS_FORFAITS, views.py) -- #}
+{% if conditions %}
+<section class="mx-auto max-w-[1100px] px-6 pt-20">
+  <h2 class="font-titre text-4xl font-semibold text-encre">Conditions des forfaits</h2>
+  <dl class="mt-8 grid gap-x-12 border-t border-encre/80 sm:grid-cols-2">
+    {% for titre, texte in conditions %}
+      <div class="border-b border-ligne py-6">
+        <dt class="font-titre text-xl font-semibold text-encre">{{ titre }}</dt>
+        <dd class="mt-2 text-[16px] leading-relaxed text-[#3F3F3D]">{{ texte }}</dd>
+      </div>
+    {% endfor %}
+  </dl>
+</section>
+{% endif %}
 
 {# --- Tableau comparatif (affiché à partir de 2 forfaits) ----------------- #}
 {% if forfaits|length > 1 %}
@@ -142,34 +160,34 @@
       </thead>
       <tbody class="divide-y divide-[#EFEAE2]">
         <tr class="hover:bg-ivoire/60">
-          <th scope="row" class="px-6 py-4 text-left font-medium">Heures incluses par mois</th>
+          <th scope="row" class="px-6 py-4 text-left font-medium text-encre">Heures incluses par mois</th>
           {% for f in forfaits %}
-            <td class="px-6 py-4 text-center font-semibold">{% if f.heures_par_mois %}≈ {{ f.heures_par_mois }} h{% else %}<span class="text-gray-300" aria-label="Non inclus">—</span>{% endif %}</td>
+            <td class="px-6 py-4 text-center font-semibold text-encre">{% if f.heures_par_mois %}≈ {{ f.heures_par_mois }} h{% else %}<span class="text-gray-400" aria-label="Non inclus">—</span>{% endif %}</td>
           {% endfor %}
         </tr>
         {% for prestation, coches in comparaison %}
           <tr class="hover:bg-ivoire/60">
-            <th scope="row" class="px-6 py-4 text-left font-medium">{{ prestation }}</th>
+            <th scope="row" class="px-6 py-4 text-left font-medium text-encre">{{ prestation }}</th>
             {% for coche in coches %}
               <td class="px-6 py-4 text-center">
                 {% if coche %}
                   <span class="inline-grid h-6 w-6 place-items-center rounded-full bg-bordeaux-pale text-bordeaux" aria-label="Inclus">
                     <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"/></svg>
                   </span>
-                {% else %}<span class="text-gray-300" aria-label="Non inclus">—</span>{% endif %}
+                {% else %}<span class="text-gray-400" aria-label="Non inclus">—</span>{% endif %}
               </td>
             {% endfor %}
           </tr>
         {% endfor %}
         <tr class="hover:bg-ivoire/60">
-          <th scope="row" class="px-6 py-4 text-left font-medium">Suivi prioritaire</th>
+          <th scope="row" class="px-6 py-4 text-left font-medium text-encre">Suivi prioritaire</th>
           {% for f in forfaits %}
             <td class="px-6 py-4 text-center">
               {% if f.suivi_prioritaire %}
                 <span class="inline-grid h-6 w-6 place-items-center rounded-full bg-bordeaux text-white" aria-label="Inclus">
                   <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"/></svg>
                 </span>
-              {% else %}<span class="text-gray-300" aria-label="Non inclus">—</span>{% endif %}
+              {% else %}<span class="text-gray-400" aria-label="Non inclus">—</span>{% endif %}
             </td>
           {% endfor %}
         </tr>
@@ -194,24 +212,22 @@
 {% if autres_types %}
 <section class="mx-auto max-w-[1440px] px-6 pt-24 lg:px-24">
   <h2 class="font-titre text-4xl font-semibold text-encre">Autres formules</h2>
-  <div class="mt-8 grid gap-6 md:grid-cols-2">
+  <ul class="mt-8 border-t border-encre/80">
     {% for t in autres_types %}
-      <a href="?type={{ t.slug }}#formules"
-         class="group relative overflow-hidden rounded-2xl border border-ligne bg-white p-9 transition duration-300 hover:-translate-y-1 hover:border-bordeaux/30 hover:shadow-[0_20px_50px_rgba(122,31,61,.10)]">
-        <div class="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-bordeaux/5 transition group-hover:bg-bordeaux/10" aria-hidden="true"></div>
-        <span class="grid h-12 w-12 place-items-center rounded-xl bg-bordeaux-pale font-titre text-xl font-bold text-bordeaux">{{ forloop.counter }}</span>
-        <h3 class="mt-5 font-titre text-[28px] font-semibold text-encre">{{ t.nom }}</h3>
-        <p class="mt-2 max-w-md leading-relaxed text-[#4A4A48]">{{ t.description }}</p>
-        <div class="mt-6 flex items-center justify-between">
-          <span class="font-titre text-2xl font-semibold text-encre">Sur soumission</span>
+      <li>
+        <a href="?type={{ t.slug }}#formules" class="group grid items-center gap-2 border-b border-ligne py-6 sm:grid-cols-[1fr_auto] sm:gap-6">
+          <span>
+            <span class="block font-titre text-[26px] font-semibold text-encre transition group-hover:text-bordeaux">{{ t.nom }}</span>
+            {% if t.description %}<span class="mt-1 block text-[16px] leading-relaxed text-[#3F3F3D]">{{ t.description }}</span>{% endif %}
+          </span>
           <span class="inline-flex items-center gap-1.5 font-semibold text-bordeaux">
             Découvrir
             <svg class="h-4 w-4 transition group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
           </span>
-        </div>
-      </a>
+        </a>
+      </li>
     {% endfor %}
-  </div>
+  </ul>
 </section>
 {% endif %}
 
@@ -228,7 +244,7 @@
             <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
           </span>
         </summary>
-        <p class="mt-3 pr-12 leading-relaxed text-[#4A4A48]">{{ reponse }}</p>
+        <p class="mt-3 pr-12 text-[16px] leading-relaxed text-[#3F3F3D]">{{ reponse }}</p>
       </details>
     {% endfor %}
   </div>
@@ -237,15 +253,15 @@
 
 {# --- Appel à l'action final ----------------------------------------------- #}
 <section class="mx-auto max-w-[1440px] px-6 py-24 lg:px-24">
-  <div class="relative overflow-hidden rounded-3xl bg-[#2B1A20] px-8 py-16 text-center lg:px-16">
+  <div class="relative overflow-hidden rounded-3xl bg-[#3A2530] px-8 py-16 text-center lg:px-16">
     <div class="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-bordeaux/60 blur-3xl" aria-hidden="true"></div>
     <div class="pointer-events-none absolute -bottom-32 -right-20 h-80 w-80 rounded-full bg-bordeaux/40 blur-3xl" aria-hidden="true"></div>
     <div class="relative">
       <h2 class="mx-auto max-w-2xl font-titre text-4xl font-semibold text-white lg:text-5xl">Pas certain de la formule qui vous convient ?</h2>
-      <p class="mx-auto mt-4 max-w-xl text-lg text-[#D9CFC6]">Parlons-en lors d'une consultation gratuite, ou laissez le diagnostic vous orienter en quelques clics.</p>
+      <p class="mx-auto mt-4 max-w-xl text-lg text-[#E0D6CF]">Parlons-en lors d'une consultation gratuite de 30 minutes, sans engagement.</p>
       <div class="mt-9 flex flex-wrap justify-center gap-3">
         <a href="{% url 'consultation' %}" class="rounded-lg bg-white px-7 py-3.5 font-semibold text-bordeaux transition hover:bg-bordeaux-pale">Réserver une consultation gratuite</a>
-        <a href="{% url 'diagnostic' %}" class="rounded-lg border border-white/30 px-7 py-3.5 font-semibold text-white transition hover:bg-white/10">Faire le diagnostic</a>
+        <a href="{% url 'contact' %}" class="rounded-lg border border-white/30 px-7 py-3.5 font-semibold text-white transition hover:bg-white/10">Nous écrire</a>
       </div>
     </div>
   </div>

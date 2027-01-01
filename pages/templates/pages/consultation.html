@@ -4,6 +4,7 @@
 
 {% block content %}
 
+{# Style des choix (radios et créneaux horaires personnalisés) #}
 <style>
   .rh-choix input:checked + span,
   .rh-creneau input:checked + span { border-color: #7A1F3D; background: #F3E6EA; color: #7A1F3D; font-weight: 600; }
@@ -12,41 +13,45 @@
   .rh-creneau input:focus-visible + span { outline: 3px solid rgba(122, 31, 61, .25); outline-offset: 2px; }
 </style>
 
-<!-- En-tête -->
+{# --- En-tête : titre et une seule phrase ---------------------------------- #}
 <section class="relative overflow-hidden">
-  <div class="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-bordeaux/10 blur-3xl"></div>
+  <div class="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-bordeaux/10 blur-3xl" aria-hidden="true"></div>
 
-  <div class="relative mx-auto max-w-[1440px] px-6 pb-12 pt-16 text-center lg:px-24">
+  <div class="relative mx-auto max-w-[1440px] px-6 pb-10 pt-16 text-center lg:px-24">
     <span class="inline-flex items-center gap-2 rounded-full border border-bordeaux/15 bg-white/70 px-4 py-1.5 text-[12.5px] font-semibold uppercase tracking-[0.14em] text-bordeaux">
       <span class="h-1.5 w-1.5 rounded-full bg-bordeaux"></span> Consultation gratuite
     </span>
     <h1 class="mx-auto mt-6 max-w-3xl font-titre text-5xl font-semibold leading-[1.05] tracking-tight text-encre lg:text-[60px]">
       Réservez votre <em class="text-bordeaux">consultation</em>
     </h1>
-    <p class="mx-auto mt-5 max-w-[620px] text-lg leading-relaxed text-[#4A4A48]">
-      30 minutes en visioconférence ou par téléphone, pour comprendre votre besoin. Sans engagement.
+    <p class="mx-auto mt-4 max-w-[560px] text-lg leading-relaxed text-[#3F3F3D]">
+      30 minutes en visio ou par téléphone, gratuitement et sans engagement.
     </p>
-    <div class="mt-9">
+
+    <div class="mt-8">
       {% include "pages/includes/onglets_contact.html" with actif="consultation" %}
     </div>
   </div>
 </section>
 
+{# La chaîne GET est conservée pour garder le mois et le jour sélectionnés après envoi #}
 <form method="post" action="?{{ request.GET.urlencode }}" novalidate>
   {% csrf_token %}
+
+  {# Piège anti-robots : champ invisible, doit rester vide #}
   <div class="hidden" aria-hidden="true"><input type="text" name="site_web" tabindex="-1" autocomplete="off"></div>
 
   <section class="mx-auto max-w-[1200px] px-6 pb-24">
 
     {% if form.errors %}
-      <div class="mb-8 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+      <div class="mb-8 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
         Veuillez corriger les éléments indiqués ci-dessous.
       </div>
     {% endif %}
 
     <div class="grid gap-12 lg:grid-cols-[1fr_1.1fr]">
 
-      <!-- Étape 1 : le moment -->
+      {# Étape 1 : calendrier et créneaux (fournis par l'Agenda, reservations.py) #}
       <div id="moment" class="scroll-mt-28">
         <p class="flex items-center gap-3 font-titre text-2xl font-semibold text-encre">
           <span class="grid h-8 w-8 place-items-center rounded-full bg-bordeaux font-sans text-sm text-white">1</span>
@@ -61,18 +66,18 @@
                 <a href="{{ mois_precedent }}#moment" aria-label="Mois précédent"
                    class="grid h-9 w-9 place-items-center rounded-full text-lg text-gris transition hover:bg-ivoire hover:text-bordeaux">‹</a>
               {% else %}
-                <span class="grid h-9 w-9 place-items-center text-lg text-gray-300">‹</span>
+                <span class="grid h-9 w-9 place-items-center text-lg text-gray-300" aria-hidden="true">‹</span>
               {% endif %}
               {% if mois_suivant %}
                 <a href="{{ mois_suivant }}#moment" aria-label="Mois suivant"
                    class="grid h-9 w-9 place-items-center rounded-full text-lg text-gris transition hover:bg-ivoire hover:text-bordeaux">›</a>
               {% else %}
-                <span class="grid h-9 w-9 place-items-center text-lg text-gray-300">›</span>
+                <span class="grid h-9 w-9 place-items-center text-lg text-gray-300" aria-hidden="true">›</span>
               {% endif %}
             </div>
           </div>
 
-          <div class="mt-4 grid grid-cols-7 gap-1.5 text-center text-xs font-semibold text-gris">
+          <div class="mt-4 grid grid-cols-7 gap-1.5 text-center text-xs font-semibold text-gris" aria-hidden="true">
             <span>LUN</span><span>MAR</span><span>MER</span><span>JEU</span><span>VEN</span><span>SAM</span><span>DIM</span>
           </div>
 
@@ -88,7 +93,7 @@
                   <a href="{{ j.url }}"
                      class="grid h-11 place-items-center rounded-lg bg-bordeaux-pale text-[14.5px] font-semibold text-bordeaux transition hover:bg-bordeaux hover:text-white">{{ j.numero }}</a>
                 {% else %}
-                  <span class="grid h-11 place-items-center rounded-lg text-[14.5px] text-gray-300">{{ j.numero }}</span>
+                  <span class="grid h-11 place-items-center rounded-lg text-[14.5px] text-gray-400">{{ j.numero }}</span>
                 {% endif %}
               {% endfor %}
             {% endfor %}
@@ -97,19 +102,22 @@
 
         {% if jour %}
           <p class="mt-6 font-semibold text-encre">{{ jour_libelle }}</p>
-          <div class="mt-3 grid grid-cols-3 gap-2.5">
-            {% for c in creneaux %}
-              <label class="rh-creneau cursor-pointer">
-                <input type="radio" name="creneau" value="{{ c.valeur }}" data-libelle="{{ c.libelle }}"
-                       class="sr-only" {% if c.valeur == creneau_choisi %}checked{% endif %}>
-                <span class="grid place-items-center rounded-xl border border-[#D6CFC3] bg-white py-3 text-[15px] text-encre transition hover:border-bordeaux">
-                  {{ c.heure }}
-                </span>
-              </label>
-            {% endfor %}
-          </div>
+          <fieldset class="mt-3">
+            <legend class="sr-only">Heure de la consultation</legend>
+            <div class="grid grid-cols-3 gap-2.5">
+              {% for c in creneaux %}
+                <label class="rh-creneau cursor-pointer">
+                  <input type="radio" name="creneau" value="{{ c.valeur }}" data-libelle="{{ c.libelle }}"
+                         class="sr-only" {% if c.valeur == creneau_choisi %}checked{% endif %}>
+                  <span class="grid place-items-center rounded-xl border border-[#D6CFC3] bg-white py-3 text-[15px] text-encre transition hover:border-bordeaux">
+                    {{ c.heure }}
+                  </span>
+                </label>
+              {% endfor %}
+            </div>
+          </fieldset>
         {% else %}
-          <p class="mt-6 rounded-xl bg-ivoire-fonce px-4 py-3 text-sm text-[#4A4A48]">
+          <p class="mt-6 rounded-xl bg-ivoire-fonce px-4 py-3 text-sm text-[#3F3F3D]">
             Aucune disponibilité ce mois-ci.
             {% if mois_suivant %}<a href="{{ mois_suivant }}#moment" class="font-semibold text-bordeaux underline">Voir le mois suivant</a>{% endif %}
           </p>
@@ -118,10 +126,10 @@
         {% for erreur in form.creneau.errors %}
           <p class="mt-3 text-[13px] font-medium text-red-700">{{ erreur }}</p>
         {% endfor %}
-        <p class="mt-3 text-xs text-gris">Heure de l'Est (Montréal). Disponibilités synchronisées avec notre agenda.</p>
+        <p class="mt-3 text-xs text-gris">Heure de l'Est (Montréal).</p>
       </div>
 
-      <!-- Étape 2 : les coordonnées -->
+      {# Étape 2 : coordonnées du demandeur #}
       <div>
         <p class="flex items-center gap-3 font-titre text-2xl font-semibold text-encre">
           <span class="grid h-8 w-8 place-items-center rounded-full bg-bordeaux font-sans text-sm text-white">2</span>
@@ -135,42 +143,53 @@
           {% include "pages/includes/champ.html" with champ=form.telephone %}
         </div>
 
-        <p class="mt-5 text-[13.5px] font-semibold text-encre">Type d'organisation <span class="text-bordeaux">*</span></p>
-        <div class="mt-2 grid gap-2.5 sm:grid-cols-2">
-          {% for radio in form.type_organisation %}
-            <label class="rh-choix cursor-pointer">
-              {{ radio.tag }}
-              <span class="flex items-center gap-3 rounded-xl border border-[#D6CFC3] bg-white px-4 py-3.5 text-[15px] text-encre transition hover:border-bordeaux">
-                <span class="rh-rond h-[18px] w-[18px] shrink-0 rounded-full border-2 border-gray-300 bg-white"></span>
-                {{ radio.choice_label }}
-              </span>
-            </label>
+        <fieldset class="mt-5">
+          <legend class="text-[13.5px] font-semibold text-encre">Type d'organisation <span class="text-bordeaux">*</span></legend>
+          <div class="mt-2 grid gap-2.5 sm:grid-cols-2">
+            {% for radio in form.type_organisation %}
+              <label class="rh-choix cursor-pointer">
+                {{ radio.tag }}
+                <span class="flex items-center gap-3 rounded-xl border border-[#D6CFC3] bg-white px-4 py-3.5 text-[15px] text-encre transition hover:border-bordeaux">
+                  <span class="rh-rond h-[18px] w-[18px] shrink-0 rounded-full border-2 border-gray-300 bg-white"></span>
+                  {{ radio.choice_label }}
+                </span>
+              </label>
+            {% endfor %}
+          </div>
+          {% for erreur in form.type_organisation.errors %}
+            <p class="mt-2 text-[13px] font-medium text-red-700">{{ erreur }}</p>
           {% endfor %}
-        </div>
+        </fieldset>
 
-        <p class="mt-5 text-[13.5px] font-semibold text-encre">Mode de rencontre <span class="text-bordeaux">*</span></p>
-        <div class="mt-2 grid gap-2.5 sm:grid-cols-2">
-          {% for radio in form.mode %}
-            <label class="rh-choix cursor-pointer">
-              {{ radio.tag }}
-              <span class="flex items-center gap-3 rounded-xl border border-[#D6CFC3] bg-white px-4 py-3.5 text-[15px] text-encre transition hover:border-bordeaux">
-                <span class="rh-rond h-[18px] w-[18px] shrink-0 rounded-full border-2 border-gray-300 bg-white"></span>
-                {{ radio.choice_label }}
-              </span>
-            </label>
+        <fieldset class="mt-5">
+          <legend class="text-[13.5px] font-semibold text-encre">Mode de rencontre <span class="text-bordeaux">*</span></legend>
+          <div class="mt-2 grid gap-2.5 sm:grid-cols-2">
+            {% for radio in form.mode %}
+              <label class="rh-choix cursor-pointer">
+                {{ radio.tag }}
+                <span class="flex items-center gap-3 rounded-xl border border-[#D6CFC3] bg-white px-4 py-3.5 text-[15px] text-encre transition hover:border-bordeaux">
+                  <span class="rh-rond h-[18px] w-[18px] shrink-0 rounded-full border-2 border-gray-300 bg-white"></span>
+                  {{ radio.choice_label }}
+                </span>
+              </label>
+            {% endfor %}
+          </div>
+          {% for erreur in form.mode.errors %}
+            <p class="mt-2 text-[13px] font-medium text-red-700">{{ erreur }}</p>
           {% endfor %}
-        </div>
+        </fieldset>
 
         <div class="mt-5 grid">
           {% include "pages/includes/champ.html" with champ=form.besoin %}
         </div>
 
-        <label class="mt-6 flex cursor-pointer items-start gap-3 text-[14px] leading-relaxed text-[#4A4A48]">
+        {# Consentement obligatoire, horodaté à l'enregistrement #}
+        <label class="mt-6 flex cursor-pointer items-start gap-3 text-[14.5px] leading-relaxed text-[#3F3F3D]">
           <input type="checkbox" name="consentement" {% if form.consentement.value %}checked{% endif %}
                  class="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-bordeaux">
           <span>
             J'accepte que mes renseignements servent à organiser cette consultation, selon la
-            <a href="#" class="underline underline-offset-2">politique de confidentialité</a>. <span class="text-bordeaux">*</span>
+            <a href="{% url 'page' 'politique-de-confidentialite' %}" class="underline underline-offset-2 hover:text-bordeaux">politique de confidentialité</a>. <span class="text-bordeaux">*</span>
           </span>
         </label>
         {% for erreur in form.consentement.errors %}
@@ -180,13 +199,22 @@
         <button type="submit"
                 class="group mt-8 flex w-full items-center justify-center gap-2 rounded-lg bg-bordeaux px-6 py-4 font-semibold text-white transition hover:bg-bordeaux-fonce">
           <span id="texte-confirmer">{% if libelle_choisi %}Confirmer le {{ libelle_choisi }}{% else %}Confirmer ma consultation{% endif %}</span>
-          <svg class="h-4 w-4 transition group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <svg class="h-4 w-4 transition group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/>
           </svg>
         </button>
         <p class="mt-3 text-center text-xs text-gris">
           Confirmation par courriel avec un lien pour modifier ou annuler.
         </p>
+
+        {# Portée de la consultation (demandée par la cliente) #}
+        <div class="mt-6 rounded-xl border border-ligne px-5 py-4 text-[14px] leading-relaxed text-[#3F3F3D]">
+          <p class="font-semibold text-encre">Ce que comprend la consultation</p>
+          <p class="mt-1">
+            Un point sur votre situation, vos priorités et la formule la plus adaptée.
+            L'analyse de dossiers ou la rédaction de documents fait l'objet d'un mandat.
+          </p>
+        </div>
       </div>
     </div>
   </section>

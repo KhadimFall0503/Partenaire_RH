@@ -1,5 +1,4 @@
-
-<footer class="relative overflow-hidden bg-[#2B1A20] text-sm text-[#D9CFC6]">
+<footer class="relative overflow-hidden bg-[#3A2530] text-[15px] text-[#E0D6CF]">
   <div class="pointer-events-none absolute -top-40 left-1/2 h-80 w-[900px] -translate-x-1/2 rounded-full bg-bordeaux/30 blur-3xl" aria-hidden="true"></div>
   <div class="h-px w-full bg-gradient-to-r from-transparent via-bordeaux to-transparent" aria-hidden="true"></div>
 
@@ -10,7 +9,7 @@
       <div>
         <p class="text-xs font-semibold uppercase tracking-[0.14em] text-[#F2C9D5]">Parlons de votre organisation</p>
         <h2 class="mt-3 max-w-xl font-titre text-4xl font-semibold leading-tight text-white lg:text-5xl">
-          Votre département RH, sans le <em class="text-[#F2C9D5]">casse-tête</em>.
+          Votre département RH, <em class="text-[#F2C9D5]">sans avoir à le créer</em>.
         </h2>
       </div>
       <div class="flex flex-wrap gap-3">
@@ -22,7 +21,7 @@
           </svg>
         </a>
         <a href="{% url 'soumission' %}"
-           class="rounded-lg border border-white/25 px-6 py-3.5 font-semibold text-white transition hover:bg-white/10">
+           class="rounded-lg border border-white/30 px-6 py-3.5 font-semibold text-white transition hover:bg-white/10">
           Demander une soumission
         </a>
       </div>
@@ -31,17 +30,17 @@
     {# --- Colonnes : marque, navigation, contact, infolettre --------------- #}
     <div class="grid gap-12 py-14 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.5fr]">
 
-      {# Marque et coordonnées #}
       <div>
         <a href="{% url 'accueil' %}" class="flex items-center gap-3">
           <span class="grid h-12 w-12 place-items-center rounded-xl bg-bordeaux font-titre text-lg font-bold text-white shadow-[0_8px_20px_rgba(0,0,0,.25)]">RH</span>
           <span class="leading-none">
             <span class="block font-titre text-xl font-bold text-white">{{ parametres.nom_entreprise }}</span>
-            <span class="mt-1.5 block text-[11px] uppercase tracking-[0.1em] text-[#a99d94]">PME · OBNL · Québec</span>
+            <span class="mt-1.5 block text-[12px] uppercase tracking-[0.1em] text-[#C9BDB4]">PME · OBNL · Québec</span>
           </span>
         </a>
-        <p class="mt-5 max-w-[340px] leading-relaxed text-[#bfb3aa]">
-          Votre département RH et administratif externalisé : nous structurons vos pratiques et allégeons votre gestion du personnel.
+        <p class="mt-5 max-w-[340px] leading-relaxed text-[#D9CFC6]">
+          Nous accompagnons les PME et les OBNL dans la structuration de leurs ressources humaines
+          et l'organisation de leurs opérations.
         </p>
 
         {% if parametres.courriel_public or parametres.telephone %}
@@ -59,13 +58,13 @@
           <div class="mt-5 flex gap-2">
             {% if parametres.linkedin %}
               <a href="{{ parametres.linkedin }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"
-                 class="grid h-9 w-9 place-items-center rounded-full border border-white/15 transition hover:border-white/40 hover:text-white">
+                 class="grid h-9 w-9 place-items-center rounded-full border border-white/20 transition hover:border-white/50 hover:text-white">
                 <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.7-2 4 0 4.7 2.6 4.7 6V21h-4v-5.4c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9V21H9z"/></svg>
               </a>
             {% endif %}
             {% if parametres.facebook %}
               <a href="{{ parametres.facebook }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook"
-                 class="grid h-9 w-9 place-items-center rounded-full border border-white/15 transition hover:border-white/40 hover:text-white">
+                 class="grid h-9 w-9 place-items-center rounded-full border border-white/20 transition hover:border-white/50 hover:text-white">
                 <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-7.5H16l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21z"/></svg>
               </a>
             {% endif %}
@@ -73,44 +72,40 @@
         {% endif %}
       </div>
 
-      {# Navigation du site #}
       <nav aria-labelledby="pied-site">
         <h2 id="pied-site" class="mb-5 text-xs font-semibold uppercase tracking-[0.14em] text-white">Le site</h2>
         <ul class="space-y-3">
           <li><a href="{% url 'services' %}" class="relative transition hover:text-white after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all after:duration-300 hover:after:w-full">Services</a></li>
           <li><a href="{% url 'forfaits' %}" class="relative transition hover:text-white after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all after:duration-300 hover:after:w-full">Forfaits</a></li>
-          <li><a href="{% url 'missions' %}" class="relative transition hover:text-white after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all after:duration-300 hover:after:w-full">Missions PME et OBNL</a></li>
+          <li><a href="{% url 'a_propos' %}" class="relative transition hover:text-white after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all after:duration-300 hover:after:w-full">À propos</a></li>
           <li><a href="{% url 'ressources' %}" class="relative transition hover:text-white after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all after:duration-300 hover:after:w-full">Ressources</a></li>
         </ul>
       </nav>
 
-      {# Prise de contact #}
       <nav aria-labelledby="pied-joindre">
         <h2 id="pied-joindre" class="mb-5 text-xs font-semibold uppercase tracking-[0.14em] text-white">Nous joindre</h2>
         <ul class="space-y-3">
           <li><a href="{% url 'contact' %}" class="relative transition hover:text-white after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all after:duration-300 hover:after:w-full">Contact</a></li>
           <li><a href="{% url 'soumission' %}" class="relative transition hover:text-white after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all after:duration-300 hover:after:w-full">Demander une soumission</a></li>
           <li><a href="{% url 'consultation' %}" class="relative transition hover:text-white after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all after:duration-300 hover:after:w-full">Consultation gratuite</a></li>
-          <li><a href="{% url 'diagnostic' %}" class="relative transition hover:text-white after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all after:duration-300 hover:after:w-full">Diagnostic en 5 questions</a></li>
         </ul>
       </nav>
 
-      {# Infolettre — formulaire à brancher sur un service d'envoi (phase suivante) #}
       <div>
         <h2 class="mb-5 text-xs font-semibold uppercase tracking-[0.14em] text-white">Infolettre</h2>
-        <p class="mb-4 leading-relaxed text-[#bfb3aa]">Conseils RH et administratifs pour les PME et les OBNL, une fois par mois.</p>
-        <form method="post" action="{% url 'infolettre' %}" class="flex items-center rounded-xl border border-white/15 bg-white/5 p-1.5 transition focus-within:border-white/40">
-            {% csrf_token %}
-            <div class="hidden" aria-hidden="true"><input type="text" name="site_web" tabindex="-1" autocomplete="off"></div>
-            <svg class="ml-2.5 h-4 w-4 shrink-0 text-[#a99d94]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16v12H4zM4 7l8 6 8-6"/>
-            </svg>
-            <label for="infolettre-courriel" class="sr-only">Votre courriel</label>
-            <input id="infolettre-courriel" type="email" name="courriel" required autocomplete="email" placeholder="Votre courriel"
-                  class="h-10 min-w-0 flex-1 bg-transparent px-2.5 text-white outline-none placeholder:text-[#8f847c]">
-            <button type="submit" class="rounded-lg bg-bordeaux px-4 py-2.5 font-semibold text-white transition hover:bg-bordeaux-fonce">S'inscrire</button>
-      </form>
-        <p class="mt-3 text-xs leading-relaxed text-[#8f847c]">
+        <p class="mb-4 leading-relaxed text-[#D9CFC6]">Conseils RH et administratifs pour les PME et les OBNL, une fois par mois.</p>
+        <form method="post" action="{% url 'infolettre' %}" class="flex items-center rounded-xl border border-white/20 bg-white/5 p-1.5 transition focus-within:border-white/50">
+          {% csrf_token %}
+          <div class="hidden" aria-hidden="true"><input type="text" name="site_web" tabindex="-1" autocomplete="off"></div>
+          <svg class="ml-2.5 h-4 w-4 shrink-0 text-[#C9BDB4]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16v12H4zM4 7l8 6 8-6"/>
+          </svg>
+          <label for="infolettre-courriel" class="sr-only">Votre courriel</label>
+          <input id="infolettre-courriel" type="email" name="courriel" required autocomplete="email" placeholder="Votre courriel"
+                 class="h-10 min-w-0 flex-1 bg-transparent px-2.5 text-white outline-none placeholder:text-[#BDB1A8]">
+          <button type="submit" class="rounded-lg bg-bordeaux px-4 py-2.5 font-semibold text-white transition hover:bg-bordeaux-fonce">S'inscrire</button>
+        </form>
+        <p class="mt-3 text-[13px] leading-relaxed text-[#C9BDB4]">
           En vous inscrivant, vous acceptez notre
           <a href="{% url 'page' 'politique-de-confidentialite' %}" class="underline underline-offset-2 transition hover:text-white">politique de confidentialité</a>.
           Désabonnement en un clic.
@@ -118,16 +113,19 @@
       </div>
     </div>
 
-    {# --- Bas de page : mentions légales (Loi 25) et retour en haut ------- #}
-    <div class="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 py-6 text-xs text-[#8f847c]">
-      <span>© {% now "Y" %} {{ parametres.nom_entreprise }}. Tous droits réservés.</span>
+    {# --- Bas de page : mentions et retour en haut ------------------------ #}
+    <div class="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 py-6 text-[13px] text-[#C9BDB4]">
+      <div class="space-y-1">
+        <p>© {% now "Y" %} {{ parametres.nom_entreprise }}. Tous droits réservés.</p>
+        <p>Nos services ne remplacent pas un avis juridique.</p>
+      </div>
       <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
         <a href="{% url 'page' 'politique-de-confidentialite' %}" class="transition hover:text-white">Politique de confidentialité</a>
         {# data-ouvrir-temoins : ouvre la fenêtre des choix (includes/temoins.html) #}
         <a href="{% url 'page' 'gestion-des-temoins' %}" data-ouvrir-temoins class="transition hover:text-white">Gestion des témoins</a>
         <a href="{% url 'page' 'responsable-protection-renseignements' %}" class="transition hover:text-white">Responsable de la protection des renseignements personnels</a>
         <button type="button" id="haut-de-page"
-                class="group inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 transition hover:border-white/40 hover:text-white">
+                class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 px-3 py-1.5 transition hover:border-white/50 hover:text-white">
           Haut de page
           <svg class="h-3 w-3 transition group-hover:-translate-y-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5M6 11l6-6 6 6"/>

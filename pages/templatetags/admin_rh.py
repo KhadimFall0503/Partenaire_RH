@@ -4,21 +4,23 @@ from django import template
 from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
 
-from pages.models import DemandeContact, DemandeSoumission, Diagnostic, RendezVous, Ressource, Service
+from pages.models import DemandeContact, DemandeSoumission, RendezVous, Service
 
 register = template.Library()
 
+# Menu de gauche : (libellé, nom d'URL, permission requise)
+# Un lien n'apparaît que si l'utilisateur a la permission et si l'URL existe.
 MENU = [
     ("Principal", [
         ("Tableau de bord", "admin:index", None),
         ("Demandes", "admin:pages_demandecontact_changelist", "pages.view_demandecontact"),
         ("Soumissions", "admin:pages_demandesoumission_changelist", "pages.view_demandesoumission"),
         ("Rendez-vous", "admin:pages_rendezvous_changelist", "pages.view_rendezvous"),
-        ("Diagnostics", "admin:pages_diagnostic_changelist", "pages.view_diagnostic"),
         ("Services", "admin:pages_service_changelist", "pages.view_service"),
         ("Forfaits", "admin:pages_forfait_changelist", "pages.view_forfait"),
         ("Problématiques", "admin:pages_problematique_changelist", "pages.view_problematique"),
         ("Ressources", "admin:pages_ressource_changelist", "pages.view_ressource"),
+        ("Achats", "admin:pages_achat_changelist", "pages.view_achat"),
         ("Infolettre", "admin:pages_abonneinfolettre_changelist", "pages.view_abonneinfolettre"),
         ("Pages", "admin:pages_page_changelist", "pages.view_page"),
         ("Statistiques", "admin_statistiques", None),
@@ -27,6 +29,7 @@ MENU = [
     ]),
     ("Configuration", [
         ("Disponibilités", "admin:pages_disponibilite_changelist", "pages.view_disponibilite"),
+        ("Dates disponibles", "admin:pages_disponibilitedate_changelist", "pages.view_disponibilitedate"),
         ("Jours fermés", "admin:pages_jourferme_changelist", "pages.view_jourferme"),
         ("Catégories de services", "admin:pages_categorieservice_changelist", "pages.view_categorieservice"),
         ("Types de forfaits", "admin:pages_typeforfait_changelist", "pages.view_typeforfait"),
@@ -45,13 +48,14 @@ def menu_admin(context):
     groupes = []
     for titre, liens in MENU:
         items = []
-        for libelle, nom, perm in liens:
-            if perm and not user.has_perm(perm):
+        for libelle, nom, permission in liens:
+            if permission and not user.has_perm(permission):
                 continue
             try:
                 url = reverse(nom)
             except NoReverseMatch:
                 continue
+            # Le tableau de bord n'est actif que sur sa propre page, les autres aussi sur leurs sous-pages
             actif = request.path == url if url == index else request.path.startswith(url)
             items.append({"libelle": libelle, "url": url, "actif": actif})
         if items:
@@ -64,38 +68,55 @@ def tableau_de_bord():
     maintenant = timezone.now()
     il_y_a_30j = maintenant - timedelta(days=30)
     aujourd_hui = timezone.localdate()
-    debut_mois = aujourd_hui.replace(day=1)
     lundi = aujourd_hui - timedelta(days=aujourd_hui.weekday())
 
-    a_traiter = DemandeContact.objects.filter(statut=DemandeContact.Statut.NOUVELLE).count()
-    ressources = Ressource.objects.filter(publie=True)
+    contacts_a_traiter = DemandeContact.objects.filter(statut=DemandeContact.Statut.NOUVELLE).count()
+    soumissions_a_traiter = DemandeSoumission.objects.filter(statut=DemandeSoumission.Statut.NOUVELLE).count()
     rdv_confirmes = RendezVous.objects.filter(statut=RendezVous.Statut.CONFIRME)
     rdv_semaine = rdv_confirmes.filter(
         debut__date__gte=lundi, debut__date__lt=lundi + timedelta(days=7)
     ).count()
 
     stats = [
-        {"titre": "Demandes de contact",
-         "valeur": DemandeContact.objects.filter(cree_le__gte=il_y_a_30j).count(),
-         "detail": f"{a_traiter} à traiter"},
-        {"titre": "Consultations réservées",
-         "valeur": RendezVous.objects.filter(cree_le__gte=il_y_a_30j).exclude(statut=RendezVous.Statut.ANNULE).count(),
-         "detail": f"{rdv_semaine} cette semaine"},
-                {"titre": "Demandes de soumission",
-         "valeur": DemandeSoumission.objects.filter(cree_le__gte=il_y_a_30j).count(),
-         "detail": f"{DemandeSoumission.objects.filter(statut=DemandeSoumission.Statut.NOUVELLE).count()} à traiter"},
+        {
+            "titre": "Demandes de contact",
+            "valeur": DemandeContact.objects.filter(cree_le__gte=il_y_a_30j).count(),
+            "detail": f"{contacts_a_traiter} à traiter",
+        },
+        {
+            "titre": "Demandes de soumission",
+            "valeur": DemandeSoumission.objects.filter(cree_le__gte=il_y_a_30j).count(),
+            "detail": f"{soumissions_a_traiter} à traiter",
+        },
+        {
+            "titre": "Consultations réservées",
+            "valeur": RendezVous.objects.filter(cree_le__gte=il_y_a_30j)
+                                        .exclude(statut=RendezVous.Statut.ANNULE).count(),
+            "detail": f"{rdv_semaine} cette semaine",
+        },
+        {
+            "titre": "Services actifs",
+            "valeur": Service.objects.filter(actif=True).count(),
+            "detail": "dans le catalogue",
+        },
     ]
 
+    # Activité des 8 dernières semaines : contacts + soumissions + consultations
     semaines = []
     for i in range(7, -1, -1):
         debut = lundi - timedelta(weeks=i)
         fin = debut + timedelta(days=7)
-        nb = DemandeContact.objects.filter(cree_le__date__gte=debut, cree_le__date__lt=fin).count()
-        nb += RendezVous.objects.filter(cree_le__date__gte=debut, cree_le__date__lt=fin).count()
+        periode = {"cree_le__date__gte": debut, "cree_le__date__lt": fin}
+        nb = (
+            DemandeContact.objects.filter(**periode).count()
+            + DemandeSoumission.objects.filter(**periode).count()
+            + RendezVous.objects.filter(**periode).count()
+        )
         semaines.append({"label": f"S{debut.isocalendar().week}", "nb": nb, "actuelle": i == 0})
+
     maximum = max((s["nb"] for s in semaines), default=0) or 1
-    for s in semaines:
-        s["hauteur"] = max(6, round(s["nb"] / maximum * 100))
+    for semaine in semaines:
+        semaine["hauteur"] = max(6, round(semaine["nb"] / maximum * 100))
 
     return {
         "stats": stats,
