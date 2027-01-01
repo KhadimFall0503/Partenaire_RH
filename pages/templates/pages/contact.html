@@ -66,15 +66,21 @@
     <form method="post" novalidate class="rounded-2xl border border-ligne bg-white p-6 sm:p-8 lg:p-10">
       {% csrf_token %}
 
-      {% if form.errors %}
+      {% if form.non_field_errors %}
+        <div class="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+          {{ form.non_field_errors|join:" " }}
+        </div>
+      {% elif form.errors %}
         <div class="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
           Veuillez corriger les champs indiqués ci-dessous.
         </div>
       {% endif %}
 
-      {# Anti-spam : champ invisible pour les humains #}
-      <div class="hidden" aria-hidden="true">
-        <input type="text" name="site_web" tabindex="-1" autocomplete="off">
+      {# Anti-spam : champ invisible pour les humains, ignoré par le remplissage automatique #}
+      <div style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden" aria-hidden="true">
+        <label for="id_site_web">Ne pas remplir ce champ</label>
+        <input type="text" id="id_site_web" name="site_web" value="" tabindex="-1"
+               autocomplete="new-password" data-lpignore="true" data-1p-ignore data-form-type="other">
       </div>
 
       <div class="grid gap-4 sm:grid-cols-2">
